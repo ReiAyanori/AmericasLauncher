@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Runtime.CompilerServices;
 using AmericasLauncher;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
@@ -84,8 +85,31 @@ internal static class RunnerRegistryChecks
             .GroupBy(entry => entry.ExistingInstallation.RelativeExe, StringComparer.OrdinalIgnoreCase);
         if (preferred.Any(group => group.Count() > 1))
             throw new Exception("More than one runner is the default for an unidentified executable.");
+        CheckQuickPlaySetup(registry);
         CheckShortcutArguments(registry);
         Console.WriteLine("Runner catalog, page and dedicated action checks passed.");
+    }
+
+    // Issue 1308: New Setup offered Vodka Continued, but its Install button had nothing to await.
+    private static void CheckQuickPlaySetup(RunnerRegistry registry)
+    {
+        // InstallerFor only binds actions, so it needs no opened window.
+        var window = (MainWindow)RuntimeHelpers.GetUninitializedObject(typeof(MainWindow));
+        var separate = new List<string>();
+        foreach (var card in registry.QuickPlayCards)
+        {
+            if (card.Profile is not { } profile) continue;   // CNF and LMB have their own setup
+            if (!profile.Supports(RunnerCapability.SharedQuickSetup))
+            {
+                separate.Add(card.RunnerId);
+                continue;
+            }
+            foreach (var method in profile.Definition.InstallationMethods)
+                if (window.InstallerFor(profile, method).PrepareSetup == null)
+                    throw new Exception($"Quick Play offers '{card.RunnerId}' but New Setup cannot install it using {method}.");
+        }
+        // Darner, MiniXS and Tequila handle Quick Play setup separately.
+        CheckIds("runners with their own New Setup dialog", [RunnerIds.Darner, RunnerIds.MiniXs, RunnerIds.Tequila], separate);
     }
 
     private static void CheckShortcutArguments(RunnerRegistry registry)

@@ -156,6 +156,7 @@ public partial class MainWindow : Window
 
 
         Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => SyncLmbGameDir();   // LMB reads its game folder from lmb.toml; refresh it from Settings (MainWindow.Lmb.cs)
         if (_runnerRegistry.SkippedProfiles.Count > 0) Loaded += ShowSkippedRunnerProfiles;
         ReadCommandLine(args);   // --play <runner> from a shortcut (MainWindow.CommandLine.cs)
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
@@ -1337,9 +1338,18 @@ public partial class MainWindow : Window
 
         // Larp-AMD is a CNF package, but its launch options (env rows) go to the game like any other runner's.
         bool UsesLaunchOptionsEditor(RunnerProfile profile) =>
-            (profile.Definition.Cnf == null || profile.Definition.Cnf == CnfRunner.Amd) && DedicatedActionsFor(profile) == null;
+            (profile.Definition.Cnf == null || profile.Definition.Cnf == CnfRunner.Amd)
+            && (DedicatedActionsFor(profile) == null || profile.Id is RunnerIds.Suspect or RunnerIds.Tequila);
 
         var installed = ActiveExecutableProfiles.Where(RunnerInstalled).ToList();
+        if (_runnerRegistry.FindProfile(RunnerIds.Suspect) is { } suspect
+            && SuspectPackage.ExePathFor(SuspectIsNative) != null
+            && installed.All(p => p.Id != RunnerIds.Suspect))
+            installed.Add(suspect);
+        if (_runnerRegistry.FindProfile(RunnerIds.Tequila) is { } tequila
+            && TequilaService.IsInstalled
+            && installed.All(p => p.Id != RunnerIds.Tequila))
+            installed.Add(tequila);
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play and a card's settings button can both target an uninstalled runner.
@@ -2705,6 +2715,7 @@ public partial class MainWindow : Window
         _configService.Save(_config);
         UpdateOneClickState();
         UpdateMissingPathsBanner();
+        SyncLmbGameDir();
     }
 
     private async void Launch_Click(object sender, RoutedEventArgs e)

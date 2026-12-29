@@ -133,6 +133,7 @@ public partial class MainWindow
     private void ApplyBogdyButtons()
     {
         RuntimeButton.Visibility = Visibility.Collapsed;
+        SetupCheckButton.Visibility = Visibility.Collapsed;
         RunnerCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
         var nvidia = RunnerService.BogdyNvidia;

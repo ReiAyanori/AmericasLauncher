@@ -53,6 +53,9 @@ public partial class MainWindow
 
         if (File.Exists(TequilaService.EngineExe))
             list.Add(new SkipInputsTarget(BuiltInRunners.Tequila, TequilaService.ModsDir));
+
+        if (SuspectPackage.IsInstalled(SuspectIsNative))
+            list.Add(new SkipInputsTarget(BuiltInRunners.Suspect, SuspectPackage.ModsDir));
         return list;
     }
 

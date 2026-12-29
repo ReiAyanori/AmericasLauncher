@@ -1664,16 +1664,13 @@ Uninstall this CNF runner from your device. ||| Verwijder deze CNF-runner van je
 Delete FoxHound's installed files? ||| De geïnstalleerde bestanden van FoxHound verwijderen?
 The launcher did not download this copy, so it does not delete it. ||| De launcher heeft deze kopie niet gedownload en verwijdert die daarom niet.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| Gevarieerder weer
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Wanneer deze mod draait, wordt de eigen Weather fix-instelling van Vodka uitgeschakeld.
 Weather Settings ||| Weerinstellingen
 Opens VarIableWeather.ini in the mods folder. ||| Opent VarIableWeather.ini in de modmap.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Het weer komt in periodes: eerst het weer van het spel, daarna onrustig weer met wolken, regen, donder en stormen. Installeren vraagt voor welke runner het is. Weerinstellingen bewerkt VarIableWeather.ini (duur van periodes, variatie, orkanen).
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Druk in het spel op F8 om het FasterMP-menu te openen. Kies een server om samen te spelen.
 Host server ||| Server hosten
 Opens the hosting guide. ||| Opent de hostinggids.
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer voor Larp: elkaar zien, rijden, vechten en samen praten. Installeren vraagt voor welke runner het is. Server hosten legt uit hoe je een server draait.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
 Theme ||| Thema
@@ -2344,7 +2341,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| {0} geïnstalleerd in {1}.
 Removed from {0}. ||| Verwijderd uit {0}.
 No {0} in {1}. ||| Geen {0} in {1}.
-Delete FasterMP from {0}? ||| FasterMP uit {0} verwijderen?
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| VarIable Weather Everywhere uit {0} verwijderen? De instellingen in VarIableWeather.ini worden ook verwijderd.
 New Setup: {0} ||| Nieuwe setup: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Runner: {0}. Controleer op Update en speel daarna Series S of Series X.
@@ -2402,6 +2398,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| Game-extensie
+PC Specific and Fixes ||| Pc-specifiek en fixes
 Game folder ||| Spelmap
 Game settings ||| Spelinstellingen
 Gimzzy ||| gimzzy
@@ -2689,5 +2686,24 @@ Updated: ||| Bijgewerkt:
 Could not check or update: ||| Controleren of bijwerken mislukt:
 All installed mods are up to date. ||| Alle geïnstalleerde mods zijn bijgewerkt.
 Music in the game's radio ||| Muziek op de radio in het spel
+AI NPCs (VISE plugin) ||| AI-NPC's (VISE-plug-in)
+AI NPCs for GTA VI story mode ||| AI-NPC's voor de verhaalmodus van GTA VI
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET is een VISE-plug-in. Vise Mod moet eerst worden geïnstalleerd.
+NPC styles in shops ||| NPC-stijlen in winkels
+NPC styles and clothes in shops ||| NPC-stijlen en kleding in winkels
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops is een VISE-plug-in (0.9.8+). Vise Mod moet eerst worden geïnstalleerd.
+TRAP phone app ||| TRAP-telefoonapp
+TRAP phone app & street career ||| TRAP-app en straatcarrière
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING is een VISE-plug-in. Vise Mod moet eerst worden geïnstalleerd.
+More phone app slots ||| Meer app-plekken op de telefoon
+64 custom phone app slots ||| 64 aangepaste app-plekken
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles is een VISE-plug-in. Vise Mod moet eerst worden geïnstalleerd.
+Emote wheel (VISE plugin) ||| Emote-wiel (VISE-plug-in)
+157 emotes, wheel & party mode ||| 157 emotes, wiel en feestmodus
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes is een VISE-plug-in. De nieuwste Vise Mod moet eerst worden geïnstalleerd.
+Classic (3.x) | Native ||| Klassiek (3.x) | Natief
+Suspect is not installed. Click Install first. ||| Suspect is niet geïnstalleerd. Klik eerst op Installeren.
+Use Suspect Classic (3.x) ||| Suspect Classic (3.x) gebruiken
+Use Suspect Native ||| Suspect Native gebruiken
 """;
 }

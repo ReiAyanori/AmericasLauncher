@@ -73,12 +73,14 @@ public partial class MainWindow
         var overlay = Check("Performance overlay", state.PerfOverlay);
         var trophies = Check("Trophies", state.Trophies);
         var weather = Check("Dynamic weather fix", state.WeatherFix);
+        var ultimate = Check("DLC: Ultimate Edition", state.UltimateEdition);
+        var viceCity = Check("DLC: Vice City Pack", state.ViceCityPack);
 
         var left = new StackPanel { Margin = new Thickness(0, 0, 20, 0) };
         left.Children.Add(Header("Start options"));
         left.Children.Add(Row("Console", console));
         left.Children.Add(Row("Resolution", resolution));
-        foreach (var box in new[] { native, skipIntro, vsync, overlay, trophies, weather }) left.Children.Add(box);
+        foreach (var box in new[] { native, skipIntro, vsync, overlay, trophies, weather, ultimate, viceCity }) left.Children.Add(box);
 
         var right = new StackPanel();
         right.Children.Add(Header("Graphics"));
@@ -138,6 +140,8 @@ public partial class MainWindow
                 next.PerfOverlay = overlay.IsChecked == true;
                 next.Trophies = trophies.IsChecked == true;
                 next.WeatherFix = weather.IsChecked == true;
+                next.UltimateEdition = ultimate.IsChecked == true;
+                next.ViceCityPack = viceCity.IsChecked == true;
                 TequilaService.SaveState(next);
                 var changes = new Dictionary<string, string>();
                 foreach (var (id, combo) in combos)

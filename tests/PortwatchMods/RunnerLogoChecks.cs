@@ -22,6 +22,10 @@ internal static class RunnerLogoChecks
               "hosted": {"name":"Hosted","repo":"codefloe.com/Owner/Hosted","status":"testing"},
               "plain-http": {"name":"Plain HTTP","repo":null,"iconUrl":"http://img.example/a.png","status":"testing"},
               "brand-new": {"name":"BrandNew","repo":"dev/brand-new","iconUrl":"https://img.example/new.png","status":"testing"},
+              "imgur-github": {"name":"Imgur GitHub","repo":"MandyFR/mandy","iconUrl":"https://i.imgur.com/a.png","status":"testing"},
+              "imgur-forgejo": {"name":"Imgur Forgejo","repo":"codefloe.com/Owner/Build","iconUrl":"https://I.IMGUR.COM/a.png","status":"testing"},
+              "imgur-radicle": {"name":"Imgur Radicle","repo":"rad:zAcn@iris.radicle.network","iconUrl":"https://imgur.com/a.jpeg","status":"testing"},
+              "not-imgur": {"name":"Not Imgur","repo":null,"iconUrl":"https://notimgur.com/imgur.com/a.png","status":"testing"},
               "odd": 42
             }
             """);
@@ -45,6 +49,13 @@ internal static class RunnerLogoChecks
 
         // A runner added later needs nothing in the launcher.
         Expect("https://img.example/new.png", "brandnew", "Brand New");
+
+        // Imgur sends blocked countries a "not available in your region" picture, which would become the logo: the owner's
+        // avatar is used instead, or the cover art when there is none. Only the host counts.
+        Expect("https://github.com/MandyFR.png?size=132", "custom", "Imgur GitHub");
+        Expect("https://codefloe.com/Owner.png", "custom", "Imgur Forgejo");
+        Expect(null, "custom", "Imgur Radicle");
+        Expect("https://notimgur.com/imgur.com/a.png", "custom", "Not Imgur");
 
         // No picture, an address that is not https, and a build PortWatch does not list.
         Expect(null, "vodka", "Vodka", "https://git.example/github/git.vodka.build--skuza--vodka");

@@ -2,6 +2,9 @@
 <p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
 <p align="center"><b><a href="docs/bnb-wallet.txt">BNB Smart Chain wallet (BEP-20)</a></b> (Only for AI membership purchases.)</p>
 
+> [!CAUTION]
+> **Beware of a fake download site.** Download the Windows launcher only from the [Releases page of this repository](https://github.com/isaac-btw/AmericasLauncher/releases). The lookalike site `americaslauncher[.]org` is **not ours**: it was reported to serve a modified build that steals data. Used it? See [how to tell a fake build and what to do](docs/known-issues.md#fake-download-site).
+
 <p align="center">
   <img src="docs/images/banner.svg" alt="Americas Launcher: the modern launcher for Windows" width="100%">
 </p>

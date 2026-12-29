@@ -12,7 +12,8 @@ namespace AmericasLauncher.Services;
 
 /// <summary>
 /// The picture portwatch-vi.xyz shows for a build: the icon its developer chose, else the avatar of the repository's
-/// owner. Each picture is kept on disk and downloaded again after a day, so the cards look the same offline.
+/// owner. Icons on Imgur are left out, see IsUsableIcon. Each picture is kept on disk and downloaded again after a day,
+/// so the cards look the same offline.
 /// </summary>
 internal static class RunnerLogos
 {
@@ -34,11 +35,26 @@ internal static class RunnerLogos
     /// <summary>Shows the saved pictures, then downloads the ones that are missing or older than a day.</summary>
     internal static async Task LoadAsync(IEnumerable<RunnerCard> cards)
     {
+        // Launchers 3.6.4 to 3.6.7 kept their pictures here, and Imgur's "not available in your region" may be among them.
+        try { Directory.Delete(Path.Combine(Paths.Root, "logos"), recursive: true); }
+        catch (Exception) { /* already gone, or in use: nothing reads it any more */ }
+
         var files = cards.Select(card => (Card: card, File: FileFor(card))).ToList();
-        foreach (var (card, file) in files) Show(card, file, await Task.Run(() => ReadSaved(file)));
+        var needDownload = new List<(RunnerCard Card, string File)>();
+        foreach (var (card, file) in files)
+        {
+            if (ReadBundled(card.RunnerId) is { } bundled)
+            {
+                card.Logo = bundled;
+                continue;
+            }
+            Show(card, file, await Task.Run(() => ReadSaved(file)));
+            if (File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-1))
+                needDownload.Add((card, file));
+        }
 
         // A missing file has a write time in 1601.
-        var stale = files.Where(f => File.GetLastWriteTimeUtc(f.File) < DateTime.UtcNow.AddDays(-1)).ToList();
+        var stale = needDownload;
         if (stale.Count == 0) return;
         try
         {
@@ -82,13 +98,19 @@ internal static class RunnerLogos
             .OrderByDescending(b => b.SameRepo).ThenByDescending(b => Text(b.Value, "status") == "testing")
             .FirstOrDefault().Value;
 
-        if (Text(build, "iconUrl") is { } icon && icon.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return icon;
+        if (Text(build, "iconUrl") is { } icon && IsUsableIcon(icon)) return icon;
         // "owner/name" is on GitHub, "host/owner/name" on a Forgejo host. Both have the owner's avatar at /owner.png.
         var match = Regex.Match(Text(build, "repo") ?? "", @"^(?:([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+)/)?([a-zA-Z0-9_.-]+)/[a-zA-Z0-9_.-]+$");
         if (!match.Success) return null;
         var owner = match.Groups[2].Value;
         return match.Groups[1].Success ? $"https://{match.Groups[1].Value}/{owner}.png" : $"https://github.com/{owner}.png?size=132";
     }
+
+    // In countries Imgur left (the UK, for one) it answers with a picture that says so, and documents no way to tell it
+    // from the icon. So nobody gets icons from there, and every player sees the same card.
+    private static bool IsUsableIcon(string icon) =>
+        Uri.TryCreate(icon, UriKind.Absolute, out var address) && address.Scheme == Uri.UriSchemeHttps
+        && !$".{address.IdnHost.TrimEnd('.')}".EndsWith(".imgur.com", StringComparison.OrdinalIgnoreCase);
 
     // "https://host/Owner/Name.git" and "Owner/Name" are both "owner/name".
     private static string? RepoName(string? url) =>
@@ -102,8 +124,17 @@ internal static class RunnerLogos
             ? value.GetString() : null;
 
     // The repository is part of the name, so a custom runner never shows the picture of its previous one.
-    private static string FileFor(RunnerCard card) => Path.Combine(Paths.Root, "logos", Convert.ToHexString(
+    private static string FileFor(RunnerCard card) => Path.Combine(Paths.Root, "runner-logos", Convert.ToHexString(
         SHA256.HashData(Encoding.UTF8.GetBytes($"{card.RunnerId}\n{card.Profile?.GitUrl}")))[..24]);
+
+    private static BitmapImage? ReadBundled(string runnerId)
+    {
+        using var stream = typeof(RunnerLogos).Assembly.GetManifestResourceStream($"logos/{runnerId}.png");
+        if (stream == null) return null;
+        using var ms = new MemoryStream();
+        stream.CopyTo(ms);
+        return Decode(ms.ToArray());
+    }
 
     private static BitmapImage? ReadSaved(string file)
     {

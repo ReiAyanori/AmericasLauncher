@@ -17,6 +17,7 @@ namespace AmericasLauncher;
 public partial class LmbPanel : UserControl
 {
     private readonly Func<string> _gameFolder;
+    private readonly Func<string> _gameExe;
     private readonly HttpClient _http;
     private readonly Func<List<LmbService.Release>, LmbService.Package?> _pickVersion;
     private readonly RunnerLog _log;
@@ -29,12 +30,13 @@ public partial class LmbPanel : UserControl
 
     public bool IsBusy => _busy;
 
-    internal LmbPanel(ImageSource? cover, Func<string> gameFolder, HttpClient http,
+    internal LmbPanel(ImageSource? cover, Func<string> gameFolder, Func<string> gameExe, HttpClient http,
         Func<List<LmbService.Release>, LmbService.Package?> pickVersion, RunnerLog log)
     {
         InitializeComponent();
         _log = log;
         _gameFolder = gameFolder;
+        _gameExe = gameExe;
         _http = http;
         _pickVersion = pickVersion;
 
@@ -174,12 +176,13 @@ public partial class LmbPanel : UserControl
     }
 
     /// <summary>
-    /// Writes the launcher's game_dir into lmb.toml from Americas Launcher's Game Folder, so Launch Game finds the game
-    /// after a fresh install and after every update. Nothing is written when the Game Folder is not set yet.
+    /// Writes LMB's game_dir into lmb.toml: the folder that holds the Game Exe, so Launch Game finds the game after a
+    /// fresh install and after every update even when the Game Folder is its parent. Nothing is written when neither
+    /// setting gives an existing folder.
     /// </summary>
     private void SyncGameDir()
     {
-        var folder = (_gameFolder() ?? "").Trim();
+        var folder = LmbGameDir.Resolve(_gameFolder(), _gameExe());
         if (folder.Length == 0 || !Directory.Exists(folder))
         {
             Say("Set the game folder in Settings, then install again so Launch Game can find the game.");

@@ -7,10 +7,10 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 // Home > Quick Play > New Setup and the welcome wizard share this installation dialog.
-// Install downloads a ready-to-run package for Vodka and VIctory - Bogdy. For Vodka-RDNA
-// and SandBar it downloads the source and builds it before enabling "Save and finish setup".
+// Install downloads a ready-to-run package for Vodka, Vodka Continued and VIctory - Bogdy.
+// For Vodka-RDNA and SandBar it downloads the source and builds it before enabling "Save and finish setup".
 // A linked executable is already installed. Save its settings without changing the player's files.
-// Vodka and Vodka-RDNA also save the chosen console and resolution. MiniXS has its own dialog
+// The three Vodka runners also save the chosen console and resolution. MiniXS has its own dialog
 // below. CNF asks its setup questions in the console on Launch Game.
 public partial class MainWindow
 {

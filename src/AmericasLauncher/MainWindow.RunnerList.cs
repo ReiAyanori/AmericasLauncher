@@ -419,7 +419,8 @@ public partial class MainWindow
         VersionText.Visibility = hasVersion ? Visibility.Visible : Visibility.Collapsed;
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(profile)) MiniXsApplyLaunchUi(installed, idle);
-        else RuntimeButton.Visibility = Visibility.Collapsed;
+        else RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true ? Visibility.Visible : Visibility.Collapsed;
+        SetupCheckButton.Visibility = Visibility.Collapsed;
         if (profile?.Definition.Id == RunnerIds.Tequila) ApplyTequilaCardLayout(installed, idle, versionTag);
         else HideTequilaCardRows();
         if (running) SetStatus("Running...", "Accent.Light");

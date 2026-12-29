@@ -1943,16 +1943,13 @@ Edit your character in the game. Install asks which runner it is for. ||| شخص
 Latest release: {0} ||| آخرین انتشار: {0}
 Could not read latest version. ||| خواندن آخرین نسخه ممکن نشد.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| آب‌وهوای متنوع‌تر
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| وقتی این مود اجرا می‌شود، تنظیم Weather fix خود Vodka خاموش می‌شود.
 Weather Settings ||| تنظیمات آب‌وهوا
 Opens VarIableWeather.ini in the mods folder. ||| فایل VarIableWeather.ini را در پوشه مودها باز می‌کند.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| آب‌وهوا در دوره‌ها می‌آید: ابتدا آب‌وهوای خود بازی، سپس آب‌وهوای ناپایدار با ابر، باران، رعد و توفان. نصب می‌پرسد برای کدام runner است. تنظیمات آب‌وهوا فایل VarIableWeather.ini را ویرایش می‌کند (طول دوره‌ها، تنوع، طوفان‌های گردبادی).
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| در بازی F8 را بزنید تا منوی FasterMP باز شود. یک سرور انتخاب کنید و با هم بازی کنید.
 Host server ||| میزبانی سرور
 Opens the hosting guide. ||| راهنمای میزبانی را باز می‌کند.
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| چندنفره برای Larp: یکدیگر را ببینید، رانندگی کنید، بجنگید و با هم حرف بزنید. نصب می‌پرسد برای کدام runner است. میزبانی سرور توضیح می‌دهد چطور سرور را اجرا کنید.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
 Theme ||| پوسته
@@ -2360,7 +2357,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| {0} در {1} نصب شد.
 Removed from {0}. ||| از {0} حذف شد.
 No {0} in {1}. ||| {0} در {1} وجود ندارد.
-Delete FasterMP from {0}? ||| FasterMP از {0} حذف شود؟
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| VarIable Weather Everywhere از {0} حذف شود؟ تنظیمات VarIableWeather.ini آن هم حذف می‌شود.
 New Setup: {0} ||| راه‌اندازی جدید: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| رانر: {0}. ابتدا Check Update را بزنید، سپس Play Series S یا Series X.
@@ -2417,6 +2413,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| افزونه بازی
+PC Specific and Fixes ||| ویژه رایانه و اصلاحات
 Game folder ||| پوشهٔ بازی
 Game settings ||| تنظیمات بازی
 Gimzzy ||| gimzzy
@@ -2782,5 +2779,24 @@ Updated: ||| به‌روز شد:
 Could not check or update: ||| بررسی یا به‌روزرسانی ناموفق بود:
 All installed mods are up to date. ||| همه مادهای نصب‌شده به‌روز هستند.
 Music in the game's radio ||| موسیقی در رادیوی بازی
+AI NPCs (VISE plugin) ||| NPCهای هوش مصنوعی (افزونه VISE)
+AI NPCs for GTA VI story mode ||| NPCهای هوش مصنوعی برای بخش داستانی GTA VI
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET یک افزونه VISE است. ابتدا باید Vise Mod نصب شود.
+NPC styles in shops ||| استایل‌های NPC در فروشگاه‌ها
+NPC styles and clothes in shops ||| استایل‌ها و لباس‌های NPC در فروشگاه‌ها
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops یک افزونه VISE (0.9.8+) است. ابتدا باید Vise Mod نصب شود.
+TRAP phone app ||| برنامه تلفن TRAP
+TRAP phone app & street career ||| برنامه TRAP و مسیر خیابانی
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING یک افزونه VISE است. ابتدا باید Vise Mod نصب شود.
+More phone app slots ||| فضای بیشتر برای برنامه‌های گوشی
+64 custom phone app slots ||| 64 جایگاه سفارشی برنامه گوشی
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles یک افزونه VISE است. ابتدا باید Vise Mod نصب شود.
+Emote wheel (VISE plugin) ||| چرخ ایموت (افزونه VISE)
+157 emotes, wheel & party mode ||| 157 ایموت، چرخ و حالت مهمانی
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes یک افزونه VISE است. ابتدا باید آخرین نسخه Vise Mod نصب شود.
+Classic (3.x) | Native ||| کلاسیک (3.x) | نیتیو
+Suspect is not installed. Click Install first. ||| Suspect نصب نیست. ابتدا روی Install کلیک کنید.
+Use Suspect Classic (3.x) ||| استفاده از Suspect Classic (3.x)
+Use Suspect Native ||| استفاده از Suspect Native
 """;
 }

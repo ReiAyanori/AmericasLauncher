@@ -237,6 +237,12 @@ public partial class MainWindow
         var folder = target.Folder();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) { show("The runner folder was not found."); return false; }
 
+        if (runner.Id == RunnerIds.Suspect)
+        {
+            var vodkaProfile = RuntimeVodkaProfile();
+            if (vodkaProfile == null) { show("Vodka runtime profile is unavailable."); return false; }
+            return await DownloadVodkaRuntimesAsync(vodkaProfile, new[] { component }, show, SuspectPackage.DirFor(SuspectIsNative), runner.Id);
+        }
         if (UsesDirectRuntime(runner.Id))
             return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show);
 
@@ -289,8 +295,8 @@ public partial class MainWindow
     private static bool TryRuntimeSet(string runnerId, Dictionary<string, RuntimeCheck.RuntimeSet> manifest, out RuntimeCheck.RuntimeSet set)
     {
         // Project-Kovak and VIctory-Bogdy need the same runtime files as Vodka.
-        if (runnerId is RunnerIds.Vodka or RunnerIds.VodkaRdna or RunnerIds.VodkaContinued or RunnerIds.Kovak or RunnerIds.Bogdy)
-            return manifest.TryGetValue(runnerId is RunnerIds.Kovak or RunnerIds.Bogdy or RunnerIds.VodkaContinued ? RunnerIds.Vodka : runnerId, out set!);
+        if (runnerId is RunnerIds.Vodka or RunnerIds.VodkaRdna or RunnerIds.VodkaContinued or RunnerIds.Kovak or RunnerIds.Bogdy or RunnerIds.Suspect)
+            return manifest.TryGetValue(runnerId is RunnerIds.Kovak or RunnerIds.Bogdy or RunnerIds.VodkaContinued or RunnerIds.Suspect ? RunnerIds.Vodka : runnerId, out set!);
         if (runnerId == RunnerIds.Lmb)
         {
             // LMB uses the same component files as Vodka, downloaded by its own get-runtimes.ps1. DLSS 5 Neural

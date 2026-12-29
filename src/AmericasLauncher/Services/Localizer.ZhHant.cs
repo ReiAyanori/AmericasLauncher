@@ -1677,16 +1677,13 @@ Uninstall this CNF runner from your device. ||| 從你的裝置解除安裝此 C
 Delete FoxHound's installed files? ||| 要刪除 FoxHound 的已安裝檔案嗎？
 The launcher did not download this copy, so it does not delete it. ||| 此副本不是啟動器下載的，因此不會刪除。
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| 更多樣的天氣
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| 執行此模組時，Vodka 自帶的 Weather fix 設定會被關閉。
 Weather Settings ||| 天氣設定
 Opens VarIableWeather.ini in the mods folder. ||| 在模組資料夾中開啟 VarIableWeather.ini。
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| 天氣以時段出現：先是遊戲自帶的天氣，接著是多雲、降雨、雷暴和暴風的多變天氣。安裝時會詢問用於哪個執行器。天氣設定用於編輯 VarIableWeather.ini（時段長度、變化程度、颶風）。
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| 在遊戲中按 F8 開啟 FasterMP 選單。選擇一個伺服器一起遊戲。
 Host server ||| 架設伺服器
 Opens the hosting guide. ||| 開啟架設指南。
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人遊戲：彼此可見，一起駕駛、戰鬥和語音聊天。安裝時會詢問用於哪個執行器。架設伺服器說明如何執行伺服器。
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
 Theme ||| 主題
@@ -2345,7 +2342,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| 已將 {0} 安裝至 {1}。
 Removed from {0}. ||| 已從 {0} 移除。
 No {0} in {1}. ||| {1} 中沒有 {0}。
-Delete FasterMP from {0}? ||| 要從 {0} 刪除 FasterMP 嗎？
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| 要從 {0} 刪除 VarIable Weather Everywhere 嗎？其 VarIableWeather.ini 設定也會一併刪除。
 New Setup: {0} ||| 新設定：{0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Runner：{0}。請檢查更新，然後遊玩 Series S 或 Series X。
@@ -2402,6 +2398,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| 遊戲擴充
+PC Specific and Fixes ||| PC 專屬與修正
 Game folder ||| 遊戲資料夾
 Game settings ||| 遊戲設定
 Gimzzy ||| gimzzy
@@ -2689,5 +2686,24 @@ Updated: ||| 已更新：
 Could not check or update: ||| 無法檢查或更新：
 All installed mods are up to date. ||| 所有已安裝的模組都是最新版本。
 Music in the game's radio ||| 遊戲電台中的音樂
+AI NPCs (VISE plugin) ||| AI NPC（VISE 外掛）
+AI NPCs for GTA VI story mode ||| GTA VI 故事模式 AI NPC
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET 是 VISE 外掛，必須先安裝 Vise Mod。
+NPC styles in shops ||| 商店中的 NPC 造型
+NPC styles and clothes in shops ||| 商店中的 NPC 造型與服裝
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops 是 VISE 外掛（0.9.8+），必須先安裝 Vise Mod。
+TRAP phone app ||| TRAP 手機應用程式
+TRAP phone app & street career ||| TRAP 手機應用程式與街頭生涯
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING 是 VISE 外掛，必須先安裝 Vise Mod。
+More phone app slots ||| 更多手機應用程式欄位
+64 custom phone app slots ||| 64 個自訂手機應用程式欄位
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles 是 VISE 外掛，必須先安裝 Vise Mod。
+Emote wheel (VISE plugin) ||| 表情輪盤（VISE 外掛）
+157 emotes, wheel & party mode ||| 157 個表情、輪盤與派對模式
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes 是 VISE 外掛，必須先安裝最新版 Vise Mod。
+Classic (3.x) | Native ||| 經典版 (3.x) | 原生版
+Suspect is not installed. Click Install first. ||| 尚未安裝 Suspect，請先點擊安裝。
+Use Suspect Classic (3.x) ||| 使用 Suspect Classic (3.x)
+Use Suspect Native ||| 使用 Suspect Native
 """;
 }

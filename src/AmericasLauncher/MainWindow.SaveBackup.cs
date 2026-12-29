@@ -88,7 +88,22 @@ public partial class MainWindow
             DataFolderSource(BuiltInRunners.CnfGimzzy, Path.Combine(GimzzyDataRoot, "data")),
             DataFolderSource(BuiltInRunners.Tequila, TequilaService.DataDir),
             DataFolderSource(BuiltInRunners.Coroq, Path.Combine(CoroqService.Dir, "data")),
+            SuspectSaveSource("Suspect Classic", native: false),
+            SuspectSaveSource("Suspect Native", native: true),
         ];
+    }
+
+    private static BackupSource SuspectSaveSource(string label, bool native)
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var altData = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data");
+        var pkgData = Path.Combine(native ? SuspectPackage.NativeDir : SuspectPackage.ClassicDir, "data");
+        var altSaves = FindSavesFolderIn(altData);
+        if (altSaves != null) return new(label, altSaves, altData, false);
+        var pkgSaves = FindSavesFolderIn(pkgData);
+        if (pkgSaves != null) return new(label, pkgSaves, pkgData, false);
+        var hint = Directory.Exists(altData) ? altData : Directory.Exists(pkgData) ? pkgData : altData;
+        return new(label, null, hint, false);
     }
 
     private List<BackupSource> SaveBackupSources()
@@ -791,8 +806,13 @@ public partial class MainWindow
             return;
         }
 
-        // Where to: every place that has a saves folder; the place the backup came from first.
-        var targets = SaveBackupSources().Where(s => s.Saves != null && Directory.Exists(s.Saves)).ToList();
+        // Where to: every place that has a saves folder (or a data folder we can create data\7952987A\saves in).
+        var targets = SaveBackupSources()
+            .Select(s => s.Saves != null && Directory.Exists(s.Saves) ? s
+                : Directory.Exists(s.Hint) ? s with { Saves = Path.Combine(s.Hint, "7952987A", "saves") }
+                : null)
+            .OfType<BackupSource>()
+            .ToList();
         var isShared = _sharedSaves.Protection();
         var excluded = targets.RemoveAll(s => isShared(s.Saves!) || !CanRestoreVodkaTarget(s));
         if (store == _sharedSaves.Backups && _sharedSaves.ReadAvailable() is { } group && SharedSaves.CanRestore(group, e))
@@ -891,5 +911,19 @@ public partial class MainWindow
         win.Content = DialogLayout(new UIElement[] { stack }, cancel);
         win.ShowDialog();
         return result;
+    }
+
+    private void SaveInnerScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is ScrollViewer inner && inner.ScrollableHeight > 0 &&
+            ((e.Delta < 0 && inner.VerticalOffset < inner.ScrollableHeight) || (e.Delta > 0 && inner.VerticalOffset > 0)))
+            return;
+        e.Handled = true;
+        var args = new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = UIElement.MouseWheelEvent,
+            Source = sender,
+        };
+        SaveView.RaiseEvent(args);
     }
 }

@@ -417,6 +417,19 @@ public partial class MainWindow
             UpdateOneClickState();
             return;
         }
+        if (card?.RunnerId == RunnerIds.Tequila)
+        {
+            if (!TequilaService.IsInstalled)
+            {
+                LocBox.Show("Install Tequila first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            _config.OneClickRunnerId = card.RunnerId;
+            _configService.Save(_config);
+            _quickPlayUpdateReady = false;
+            UpdateOneClickState();
+            return;
+        }
         if (card?.Profile is not { } profile) return;
         if (profile.Supports(RunnerCapability.SharedQuickSetup)) ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
         else if (IsMiniXs(profile)) ShowMiniXsQuickSetup(owner);
