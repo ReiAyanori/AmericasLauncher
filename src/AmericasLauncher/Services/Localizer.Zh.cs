@@ -1371,7 +1371,7 @@ Vodka, Larp-dilih and Gimzzy runners will be added. ||| 将添加 Vodka、Larp-d
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| 想在启动器中使用新语言？请通过左下角的问题与请求链接提交您的语言请求。
 Add Custom Runner ||| 添加自定义运行器
 Configuration ||| 配置
-Add a custom runner in Configuration. ||| 请在「配置」中添加自定义运行器。
+Add a custom runner in Launch Game first. ||| 请先在「启动游戏」中添加自定义运行器。
 Open launcher ||| 打开启动器
 Choose the original launcher folder ||| 选择原启动器所在目录
 Choose launcher EXE ||| 选择启动器 EXE
@@ -1385,6 +1385,11 @@ No saves folder was found here. ||| 这里没有找到存档目录。
 Launcher: {0} ||| 启动器：{0}
 Game EXE: {0} ||| 游戏 EXE：{0}
 Saves: {0} ||| 存档：{0}
+Launcher files ||| 启动器文件
+One NAME=value per line. Only applies when opened here. ||| 每行填写一个 NAME=value，只在从这里打开启动器时生效。
+Save environment ||| 保存环境变量
+Environment saved. ||| 已保存环境变量。
+Change resolution and graphics in the original launcher or in the game. ||| 分辨率和画面设置请在原启动器或游戏中修改。
 Not set ||| 未设置
 Not found ||| 未找到
 Add to favourites ||| 添加到收藏

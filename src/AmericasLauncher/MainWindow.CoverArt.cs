@@ -30,7 +30,6 @@ public partial class MainWindow
         AddKeyArt(DarnerBanner, DarnerBannerText, cover);
         RunnerRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
 
-        foreach (var card in _launchGameCards.Values) card.ApplyCoverArt();
         RefreshRunnerCards(); // Apply the installed state to the newly visible portraits.
     }
 

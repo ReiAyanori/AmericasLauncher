@@ -233,8 +233,6 @@ public partial class MainWindow
         foreach (var profile in ActiveExecutableProfiles)
             RunnerService.RefreshLocalHealth(profile, RunnerInstalled(profile));
 
-        foreach (var card in _launchGameCards.Values)
-            card.RefreshStatus(_selection.Current == card.Runner);
     }
 
     private static bool IsMiniXs(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.MiniXs;

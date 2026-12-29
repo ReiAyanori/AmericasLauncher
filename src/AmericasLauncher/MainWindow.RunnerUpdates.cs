@@ -106,8 +106,6 @@ public partial class MainWindow
         UpdateRunnerLegendAndButtons(profile);
     }
 
-    private async void CheckLaunchGameUpdates_Click(object sender, RoutedEventArgs e) =>
-        await LaunchGameUpdates.CheckAsync(InstalledUpdateChecks(LaunchGameCardsInDisplayOrder()));
 
     private async void CheckOtherRunnerUpdates_Click(object sender, RoutedEventArgs e) =>
         await OtherRunnersUpdates.CheckAsync(InstalledUpdateChecks(_otherRunners));

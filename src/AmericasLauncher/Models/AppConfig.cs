@@ -12,7 +12,8 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
         && !(UpdateAvailable && autoUpdate);
 }
 
-public sealed record ExternalLauncher(string Folder, string LauncherExe, string? GameExe, string? SavesFolder = null);
+public sealed record ExternalLauncher(string Folder, string LauncherExe, string? GameExe,
+    string? SavesFolder = null, Dictionary<string, string>? Environment = null);
 
 public sealed class AppConfig
 {
