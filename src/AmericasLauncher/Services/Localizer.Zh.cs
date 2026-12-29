@@ -2737,5 +2737,21 @@ Classic (3.x) | Native ||| 经典版 (3.x) | 原生版
 Suspect is not installed. Click Install first. ||| 尚未安装 Suspect，请先点击安装。
 Use Suspect Classic (3.x) ||| 使用 Suspect Classic (3.x)
 Use Suspect Native ||| 使用 Suspect Native
+Launcher path ||| 启动器路径
+Choose the folder containing your launchers ||| 选择存放各个启动器的文件夹
+Found {0} launchers. Added {1}; completed {2} missing game paths. {3} ambiguous folders require manual selection. ||| 找到 {0} 个启动器。新增 {1} 个，补全 {2} 个游戏路径。有 {3} 个目录无法自动确认，请手动选择。
+Quit ReiAyanori Launcher? ||| 退出 ReiAyanori Launcher？
+Welcome to ReiAyanori Launcher ||| 欢迎使用 ReiAyanori Launcher
+ReiAyanori Launcher ||| ReiAyanori Launcher
+ReiAyanori Launcher crashed ||| ReiAyanori Launcher 意外退出
+Show your ReiAyanori Launcher status on Discord while the launcher is open. ||| 启动器打开时，在 Discord 上显示 ReiAyanori Launcher 状态。
+Steam shows this name for the ReiAyanori Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam 中 ReiAyanori Launcher 快捷方式的名称。修改后重新添加启动器。
+Portable shared saves ||| 便携共享存档
+Portable synchronization is active. Native settings remain separate; close the launcher after playing to synchronize. ||| 便携共享存档已启用，原生设置保持独立；游玩后关闭启动器即可同步。
+Old junction-based sharing is active. Turn it off before enabling portable slot synchronization. ||| 旧版目录链接共享仍在启用，请先关闭，再启用便携槽位同步。
+Choose an empty shared saves directory ||| 选择空的共享存档目录
+Synchronize SARC slots now ||| 立即同步存档槽位
+Finish interrupted synchronization ||| 恢复中断的同步
+An interrupted portable synchronization needs recovery. Close all native launchers and select Finish. ||| 便携存档同步曾中断，请关闭全部原生启动器并点击完成。
 """;
 }

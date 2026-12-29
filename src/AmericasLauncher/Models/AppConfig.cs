@@ -76,6 +76,8 @@ public sealed class AppConfig
     /// <summary>Runners the player already had: runner id to its exe.</summary>
     public Dictionary<string, string> LinkedRunners { get; set; } = new();
     public List<ExternalLauncher> ExternalLaunchers { get; set; } = new();
+    public string ExternalLauncherRoot { get; set; } = "";
+    public List<string> ExternalLauncherIgnoredFolders { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
     // A player can explicitly adopt an existing copy even in a launcher's default folder.
     public List<string> PlayerRunnerFolders { get; set; } = new();

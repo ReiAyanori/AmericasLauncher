@@ -5,7 +5,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:AmericasLauncher.Models"
         xmlns:controls="clr-namespace:AmericasLauncher.Controls"
-        Title="Americas Launcher"
+        Title="ReiAyanori Launcher"
         Icon="/assets/americas-logo.ico"
         Width="1600"
         Height="900"
@@ -341,7 +341,7 @@
                 <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center">
                     <Image Source="/assets/logo.png" FlowDirection="LeftToRight" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
                     <TextBlock x:Name="TitleBarText"
-                               Text="Americas Launcher"
+                               Text="ReiAyanori Launcher"
                                FontSize="{StaticResource Type.Body}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Text.Body}"
@@ -468,7 +468,7 @@
                             <Image x:Name="SidebarLogo" Source="/assets/logo.png" FlowDirection="LeftToRight" Width="28" Height="28"
                                    Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
                             <StackPanel x:Name="SidebarBrandText" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Americas Launcher"
+                                <TextBlock Text="ReiAyanori Launcher"
                                            FontFamily="{DynamicResource Font.Display}"
                                            FontSize="15"
                                            FontWeight="SemiBold"
@@ -499,71 +499,17 @@
                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="10,1,0,0" VerticalAlignment="Center"/>
                             </DockPanel>
                         </Grid>
-                        <!-- Launch, with a chevron on its trailing edge that folds its runner pages away -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <RadioButton x:Name="LaunchGameNavButton" GroupName="Nav"
-                                         Style="{StaticResource NavRadioStyle}"
-                                         HorizontalContentAlignment="Stretch"
-                                         Checked="Nav_Checked">
-                                <DockPanel>
-                                    <TextBlock Style="{StaticResource NavIcon}" Margin="0" HorizontalAlignment="Left" Text="&#xE768;"/>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                                        <TextBlock Text="Launch Game" VerticalAlignment="Center"/>
-                                        <Border Tag="new:launchGame" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                        </Border>
-                                    </StackPanel>
-                                </DockPanel>
-                            </RadioButton>
-                            <Button x:Name="LaunchGroupToggle" Grid.Column="1" Style="{StaticResource SidebarIconButton}" Width="28" Height="28"
-                                    HorizontalAlignment="Right" Margin="0,0,3,0" Click="LaunchGroupToggle_Click"
-                                    ToolTip="Hide runner pages" AutomationProperties.Name="Hide runner pages">
-                                <TextBlock Text="&#xE70D;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="12" RenderTransformOrigin="0.5,0.5">
-                                    <TextBlock.RenderTransform><RotateTransform x:Name="LaunchGroupChevron" Angle="180"/></TextBlock.RenderTransform>
-                                </TextBlock>
-                            </Button>
-                        </Grid>
-                        <!-- Runner pages below Launch Game -->
-                        <Grid x:Name="LaunchSubItems" ClipToBounds="True">
-                            <StackPanel>
-                            <RadioButton x:Name="OtherRunnersNavButton" GroupName="Nav"
-                                         Style="{StaticResource NavSubRadioStyle}"
-                                         Checked="Nav_Checked" Visibility="Collapsed">
-                                <Grid>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                        <TextBlock Text="Other Runners" VerticalAlignment="Center"/>
-                                        <Border Tag="new:otherRunners" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                        </Border>
-                                    </StackPanel>
-                                    <TextBlock Text="OL" Tag="Monogram" Visibility="Collapsed" HorizontalAlignment="Center" TextAlignment="Center"
-                                               FontSize="{StaticResource Type.Caption}" VerticalAlignment="Center"/>
-                                </Grid>
-                            </RadioButton>
-                            <RadioButton x:Name="DarnerNavButton" GroupName="Nav"
-                                         Style="{StaticResource NavSubRadioStyle}"
-                                         Checked="Nav_Checked" Visibility="Collapsed">
-                                <Grid>
-                                    <TextBlock Text="{Binding Title, Source={x:Static models:BuiltInRunners.Darner}}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                    <TextBlock Text="DN" Tag="Monogram" Visibility="Collapsed" HorizontalAlignment="Center" TextAlignment="Center"
-                                               FontSize="{StaticResource Type.Caption}" VerticalAlignment="Center"/>
-                                </Grid>
-                            </RadioButton>
-                            <RadioButton x:Name="LauncherConfigurationNavButton" GroupName="Nav"
-                                         Style="{StaticResource NavSubRadioStyle}" Checked="Nav_Checked">
-                                <Grid>
-                                    <TextBlock Text="Configuration" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                    <TextBlock Text="CF" Tag="Monogram" Visibility="Collapsed" HorizontalAlignment="Center"
-                                               FontSize="{StaticResource Type.Caption}" VerticalAlignment="Center"/>
-                                </Grid>
-                            </RadioButton>
-                            </StackPanel>
-                            <Border x:Name="LaunchSubLine" Width="1" Background="{DynamicResource Border.Strong}" HorizontalAlignment="Left" Margin="22,4,0,4" IsHitTestVisible="False"/>
-                        </Grid>
+                        <!-- The portable library is the only public launch page. -->
+                        <RadioButton x:Name="LaunchGameNavButton" GroupName="Nav"
+                                     Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource NavIcon}" Margin="0" HorizontalAlignment="Left" Text="&#xE768;"/>
+                                <TextBlock Text="Launch Game" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <!-- Retain the names used by legacy internal runner shortcuts, but do not expose them in navigation. -->
+                        <RadioButton x:Name="OtherRunnersNavButton" GroupName="Nav" Checked="Nav_Checked" Visibility="Collapsed"/>
+                        <RadioButton x:Name="DarnerNavButton" GroupName="Nav" Checked="Nav_Checked" Visibility="Collapsed"/>
                         <Grid x:Name="NavLibraryHeader" ClipToBounds="True">
                             <Border x:Name="NavLibraryDivider" Height="1" Background="{DynamicResource Border.Divider}" Margin="6,6" VerticalAlignment="Center" Visibility="Collapsed"/>
                             <DockPanel x:Name="NavLibraryLabel" Margin="4,16,4,4">
@@ -647,39 +593,79 @@
             <!-- RIGHT CONTENT AREA -->
             <Grid x:Name="PageArea" Grid.Column="1" Margin="24,20,0,20">
 
-                <ScrollViewer x:Name="ExternalConfigurationView" Visibility="Collapsed" Margin="0,0,24,0"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
-                        <TextBlock Text="Configuration" Style="{StaticResource PanelTitle}"/>
-                        <TextBlock x:Name="ExternalConfigurationEmpty" Style="{StaticResource PageNote}" Margin="0,8,0,0"
-                                   Text="Add a custom runner in Launch Game first."/>
-                        <Border x:Name="ExternalConfigurationEditor" Visibility="Collapsed" Margin="0,12,0,0"
-                                Style="{StaticResource FolderListCard}" Padding="20">
-                            <StackPanel>
-                                <ComboBox x:Name="ExternalConfigurationRunnerBox" Style="{StaticResource ModernComboBox}"
-                                          AutomationProperties.Name="Runner" Margin="0,0,0,16"
-                                          SelectionChanged="ExternalConfigurationRunner_SelectionChanged"/>
-                                <TextBlock Text="ENVIRONMENT VARIABLES" Style="{StaticResource FieldLabel}"/>
-                                <TextBlock Text="One NAME=value per line. Only applies when opened here."
-                                           Style="{StaticResource PageNote}" Margin="0,0,0,8"/>
-                                <TextBox x:Name="ExternalEnvironmentBox" Style="{StaticResource ModernTextBox}" FontFamily="Consolas"
-                                         FlowDirection="LeftToRight" MinHeight="104" AcceptsReturn="True"
-                                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Environment variables"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,20">
-                                    <Button Content="Save environment" Style="{StaticResource CompactPrimaryButton}"
-                                            Click="SaveExternalEnvironment_Click"/>
-                                    <TextBlock x:Name="ExternalEnvironmentStatus" VerticalAlignment="Center" Margin="10,0,0,0"
-                                               Foreground="{DynamicResource Text.Muted}"/>
-                                </StackPanel>
-                                <TextBlock Text="Graphics settings" Style="{StaticResource SettingsRowTitle}"/>
-                                <TextBlock Text="Change resolution and graphics in the original launcher or in the game."
-                                           Style="{StaticResource PageNote}" Margin="0,4,0,8"/>
-                                <Button Content="Open launcher" Style="{StaticResource CompactSecondaryButton}"
-                                        HorizontalAlignment="Left" Click="OpenConfiguredExternalLauncher_Click"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                <!-- Portable game library: console-style horizontal strip, selected game, then a primary launch action. -->
+                <Grid x:Name="ExternalLibraryView" Visibility="Collapsed" Margin="0,0,24,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="4,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Add Custom Runner" Style="{StaticResource CompactSecondaryButton}"
+                                AutomationProperties.Name="Add Custom Runner" Click="AddExternalLauncher_Click"
+                                VerticalAlignment="Center" MinHeight="36" Margin="12,0,0,0"/>
+                        <TextBlock Text="Launch Game" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer x:Name="LaunchGameLibrary" Grid.Row="1" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly"
+                                  PreviewMouseWheel="ExternalLibrary_PreviewMouseWheel" Margin="0,0,0,16">
+                        <StackPanel x:Name="LaunchGameCardList" Orientation="Horizontal" Margin="4,2,0,7"/>
+                    </ScrollViewer>
+
+                    <!-- A quiet, theme-aware glass surface. The native launcher icon is shown instead of a fetched poster. -->
+                    <Border Grid.Row="2" CornerRadius="22" Background="{DynamicResource Surface.Card}"
+                            BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1" ClipToBounds="True">
+                        <Grid>
+                            <Border Background="{DynamicResource Surface.Elevated}" Opacity="0.42" CornerRadius="21" IsHitTestVisible="False"/>
+                            <Border CornerRadius="21" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#1AFFFFFF" Offset="0"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="0.48"/>
+                                        <GradientStop Color="#08FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Grid Margin="24,20,24,18">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <ScrollViewer x:Name="ExternalLauncherDetails" HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                                    <StackPanel Margin="2,0,10,12">
+                                        <Grid Margin="0,0,0,20" MinHeight="90">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="ExternalLauncherHeroTitle" Text="Launch Game" FontFamily="{DynamicResource Font.Display}"
+                                                       Foreground="{DynamicResource Text.Heading}" FontSize="32" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,18,0"/>
+                                            <Border Grid.Column="1" Width="96" Height="96" CornerRadius="22"
+                                                    Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="1">
+                                                <Grid>
+                                                    <Image x:Name="ExternalLauncherHeroIcon" Width="62" Height="62" Stretch="Uniform"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <TextBlock x:Name="ExternalLauncherHeroFallback" Text="&#xE7FC;" FontFamily="{DynamicResource Font.Icon}"
+                                                               FontSize="44" Foreground="{DynamicResource Text.Tertiary}" Visibility="Collapsed"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                        <StackPanel x:Name="ExternalLauncherDetailContent"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <Border x:Name="ExternalLauncherFooter" Grid.Row="1" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0"
+                                        Padding="0,16,0,0" Margin="2,4,0,0" Visibility="Collapsed">
+                                    <Button x:Name="ExternalLaunchButton" Content="Launch Game" Style="{StaticResource CompactPrimaryButton}"
+                                            HorizontalAlignment="Right" MinWidth="190" Height="46" FontSize="15"
+                                            Visibility="Collapsed" IsEnabled="False" Click="LaunchSelectedExternalGame_Click"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
 
                 <!-- The two libraries alternate on the left. UpdateRunnerView binds the shared actions and console to the visible card on the right. -->
                 <Grid x:Name="RunnerView" Visibility="Collapsed" Margin="0,0,24,0">
@@ -940,20 +926,6 @@
                         </ListBox>
                     </ScrollViewer>
 
-                    <!-- Preserve the original Launch Game library rail for registered launchers. -->
-                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel>
-                            <StackPanel x:Name="LaunchGameCardList"/>
-                            <Button Content="Add Custom Runner" Style="{StaticResource AddRunnerCardButton}"
-                                    AutomationProperties.Name="Add Custom Runner" Click="AddExternalLauncher_Click"/>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <!-- Selected runner -->
-                    <ScrollViewer x:Name="ExternalLauncherDetails" Visibility="Collapsed" Grid.Column="2" Grid.RowSpan="2"
-                                  Style="{StaticResource OverlayScroller}">
-                        <StackPanel x:Name="ExternalLauncherDetailContent"/>
-                    </ScrollViewer>
                     <Grid x:Name="RunnerDetails" Grid.Column="2" Grid.RowSpan="2" SizeChanged="RunnerDetails_SizeChanged">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -2586,7 +2558,23 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <StackPanel x:Name="SaveBackupPanel"/>
+                            <StackPanel>
+                                <!-- Shared saves comes before automatic backups. -->
+                                <Border x:Name="SharedSavesHost" Style="{StaticResource FolderListCard}" Margin="0,0,0,14"
+                                        IsVisibleChanged="SaveFoldersPanel_IsVisibleChanged">
+                                    <StackPanel>
+                                        <ToggleButton x:Name="SharedSavesToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE72D;" Content="Shared saves"
+                                                      Checked="SharedSavesToggle_Changed" Unchecked="SharedSavesToggle_Changed" Margin="0,-1,0,0"/>
+                                        <TextBlock Text="Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings." Style="{StaticResource FolderRowNote}" TextWrapping="Wrap" Margin="20,0,20,14"/>
+                                        <DockPanel x:Name="SharedSavesNotice" Visibility="Collapsed" Margin="20,0,20,14">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SharedSavesRefresh_Click"/>
+                                            <Button x:Name="SharedSavesFinish" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource DockButton}" Content="Finish" Tag="&#xE73E;" Click="SharedFolderMove_Click"/>
+                                            <TextBlock x:Name="SharedSavesMessage" Style="{StaticResource FolderRowNote}" Foreground="{DynamicResource Status.Attention}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel x:Name="SaveBackupPanel"/>
+                            </StackPanel>
                             <Grid Grid.Row="1" Margin="0,14,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="6*"/>
@@ -2599,19 +2587,6 @@
                                 <ScrollViewer PreviewMouseWheel="SaveInnerScroll_PreviewMouseWheel" Grid.Column="2" VerticalScrollBarVisibility="Auto">
                                     <StackPanel>
                                         <StackPanel x:Name="SaveSourcesPanel"/>
-                                        <!-- Shared saves: the switch and its status, under Saves found -->
-                                        <Border x:Name="SharedSavesHost" Style="{StaticResource FolderListCard}" Margin="0,14,0,0">
-                                            <StackPanel>
-                                    <ToggleButton x:Name="SharedSavesToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE72D;" Content="Shared saves"
-                                                  Checked="SharedSavesToggle_Changed" Unchecked="SharedSavesToggle_Changed" Margin="0,-1,0,0"/>
-                                                <TextBlock Text="Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings." Style="{StaticResource FolderRowNote}" TextWrapping="Wrap" Margin="20,0,20,14"/>
-                                    <DockPanel x:Name="SharedSavesNotice" Visibility="Collapsed" Margin="20,0,20,14">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SharedSavesRefresh_Click"/>
-                                        <Button x:Name="SharedSavesFinish" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource DockButton}" Content="Finish" Tag="&#xE73E;" Click="SharedFolderMove_Click"/>
-                                        <TextBlock x:Name="SharedSavesMessage" Style="{StaticResource FolderRowNote}" Foreground="{DynamicResource Status.Attention}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                            </StackPanel>
-                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Grid>
@@ -5132,6 +5107,25 @@
                                             </Grid>
                                         </Border>
                                         <Border Style="{StaticResource SettingsSection}" BorderThickness="0,1,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" MinWidth="220"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                    <Border Style="{StaticResource SettingsIconTile}" VerticalAlignment="Center"><TextBlock Text="&#xE8B7;" Style="{StaticResource SettingsIconGlyph}"/></Border>
+                                                    <TextBlock Text="Launcher path" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <TextBox Grid.Column="1" x:Name="ExternalLauncherRootBox" Style="{StaticResource ModernTextBox}"
+                                                         IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="Launcher path"/>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                    <Button Style="{StaticResource CompactSecondaryButton}" Content="Browse" Click="ChooseExternalLauncherRoot_Click" Margin="0,0,8,0"/>
+                                                    <Button Style="{StaticResource CompactSecondaryButton}" Content="Refresh" Click="ScanExternalLaunchers_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <Border Style="{StaticResource SettingsSection}" BorderThickness="0,1,0,0">
                                             <DockPanel>
                                                 <Button x:Name="FindGameButton" DockPanel.Dock="Right" Style="{StaticResource CompactSecondaryButton}" MinWidth="176" Margin="10,0,0,0" Content="Find my game" Click="FindGame_Click"/>
                                                 <TextBlock x:Name="FindGameNote" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text.Muted}"/>
@@ -5753,7 +5747,7 @@
                                         <Border ClipToBounds="True">
                                             <ToggleButton x:Name="SteamShowGameNameToggle" Style="{StaticResource SettingsSwitchRow}"
                                                               Content="Show game name in Steam: OFF" IsChecked="False"
-                                                              ToolTip="Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it."
+                                                              ToolTip="Steam shows this name for the ReiAyanori Launcher shortcut. Click Add your runner to steam again after changing it."
                                                               Checked="SteamShowGameName_Changed" Unchecked="SteamShowGameName_Changed" Padding="20,14"/>
                                         </Border>
                                         <Border Style="{StaticResource SettingsSection}">
@@ -5912,7 +5906,7 @@
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE8BD;"
                                                       Content="Discord RPC: ON"
                                                       IsChecked="True"
-                                                      ToolTip="Show your Americas Launcher status on Discord while the launcher is open."
+                                                      ToolTip="Show your ReiAyanori Launcher status on Discord while the launcher is open."
                                                       Checked="DiscordRpc_Changed"
                                                       Unchecked="DiscordRpc_Changed"/>
                                         <ToggleButton x:Name="DiscordRpcShowBuildToggle"

@@ -56,7 +56,7 @@ public partial class MainWindow : Window
 
         // The version always comes from the assembly (csproj / release tag), never from hard-coded text.
         var version = LauncherUpdateService.CurrentVersionString;
-        Title = "Americas Launcher";
+        Title = "ReiAyanori Launcher";
         TitleBarText.Text = Title;
         SidebarVersionText.Text = $"v{version}";
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
@@ -166,6 +166,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await FindGameOnFirstStartAsync();
         Loaded += (_, _) => UpdateTitleSection(LaunchGameNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
+        Loaded += InitializeExternalLauncherDiscovery;
         Loaded += (_, _) => StartSaveBackupTimers();
         Loaded += (_, _) => RefreshVimpState();   // Servers shows only once VI:MP is installed (MainWindow.Vimp.cs)
         Activated += (_, _) => RefreshVimpState();   // ...also when it was installed from VI:MP's own launcher meanwhile
@@ -368,7 +369,7 @@ public partial class MainWindow : Window
         return _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id) is "x" or "pro" ? "x" : "s";
     }
 
-    /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
+    /// <summary>Shows the current page after the title, e.g. "ReiAyanori Launcher - CNF".</summary>
     private RadioButton? _titleNav;
 
     private void UpdateTitleSection(RadioButton? nav)
@@ -1293,6 +1294,7 @@ public partial class MainWindow : Window
         DarnerView.Visibility = DarnerNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (DarnerNavButton.IsChecked == true) { UpdateDarnerState(); LoadDarnerSettings(); }
         SyncRunnerNavigation();
+        if (LaunchGameNavButton.IsChecked == true) RescanExternalLaunchersOnOpen();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (Localizer.Translating) Localizer.ApplyAll();
@@ -1943,7 +1945,7 @@ public partial class MainWindow : Window
     private void Quit_Click(object sender, RoutedEventArgs e)
     {
         if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
-        if (LocBox.Show("Quit Americas Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (LocBox.Show("Quit ReiAyanori Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
         Application.Current.Shutdown();
     }
@@ -2084,7 +2086,7 @@ public partial class MainWindow : Window
         if (file.Exists && (file.Attributes & ConfigBlockingAttributes) != 0)
         {
             if (LocBox.Show(this,
-                    $"Americas Launcher cannot save your settings because this file is marked read-only, hidden or system:\n\n{file.FullName}\n\nClear those flags and save again?",
+                    $"ReiAyanori Launcher cannot save your settings because this file is marked read-only, hidden or system:\n\n{file.FullName}\n\nClear those flags and save again?",
                     "Settings not saved", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
@@ -2097,7 +2099,7 @@ public partial class MainWindow : Window
         }
 
         if (LocBox.Show(this,
-                $"Americas Launcher cannot save your settings to:\n\n{Paths.ConfigFile}\n\n{error.Message}\n\nAnother program may be blocking the file: antivirus (Windows Security > Ransomware protection > Controlled folder access) or a sync tool. Allow AmericasLauncher.exe there, or make sure your account can edit that folder. Changes made now last until the launcher closes.\n\nOpen the folder?",
+                $"ReiAyanori Launcher cannot save your settings to:\n\n{Paths.ConfigFile}\n\n{error.Message}\n\nAnother program may be blocking the file: antivirus (Windows Security > Ransomware protection > Controlled folder access) or a sync tool. Allow AmericasLauncher.exe there, or make sure your account can edit that folder. Changes made now last until the launcher closes.\n\nOpen the folder?",
                 "Settings not saved", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             OpenFolder(Paths.Root);
     }

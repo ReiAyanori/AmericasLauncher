@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
   workflow_call:
   push:
-    branches: [main]
-    paths: [.github/workflows/portable-release.yml]
+    branches: [portable-launchers]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/portable-release.yml'
 
 permissions:
   contents: read

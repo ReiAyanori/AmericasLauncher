@@ -21,16 +21,13 @@ public partial class MainWindow
     private void SyncRunnerNavigation()
     {
         var launchPage = LaunchGameNavButton.IsChecked == true;
-        var configurationPage = LauncherConfigurationNavButton.IsChecked == true;
-        ExternalConfigurationView.Visibility = configurationPage ? Visibility.Visible : Visibility.Collapsed;
-        if (launchPage || configurationPage)
+        ExternalLibraryView.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
+        if (launchPage)
         {
             _selection.LeaveRunnerPages();
-            RunnerView.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
-            RunnerRail.Visibility = LaunchGameLibrary.Visibility = ExternalLauncherDetails.Visibility = RunnerView.Visibility;
-            RunnerDetails.Visibility = OtherRunnersLibrary.Visibility = OtherRunnersUpdates.Visibility = Visibility.Collapsed;
-            if (launchPage) RefreshExternalLaunchers();
-            else RefreshExternalConfiguration();
+            RunnerView.Visibility = Visibility.Collapsed;
+            RunnerRail.Visibility = RunnerDetails.Visibility = OtherRunnersLibrary.Visibility = OtherRunnersUpdates.Visibility = Visibility.Collapsed;
+            RefreshExternalLaunchers();
             return;
         }
 
@@ -127,19 +124,20 @@ public partial class MainWindow
         ++_refreshCounter; // Ignore results still in flight for the previous card.
         if (_selection.Current is not { } card)
         {
-            if (LaunchGameNavButton.IsChecked != true) RunnerView.Visibility = Visibility.Collapsed;
+            RunnerView.Visibility = Visibility.Collapsed;
             RunnerConsole.BindLog(null);
             return;
         }
 
-        if (LaunchGameNavButton.IsChecked != true && LauncherConfigurationNavButton.IsChecked != true)
+        if (LaunchGameNavButton.IsChecked != true)
         {
             OtherRunnersLibrary.Visibility = OtherRunnersUpdates.Visibility = Visibility.Collapsed;
-            LaunchGameLibrary.Visibility = RunnerRail.Visibility = ExternalLauncherDetails.Visibility = Visibility.Collapsed;
+            ExternalLibraryView.Visibility = RunnerRail.Visibility = Visibility.Collapsed;
             RunnerDetails.Visibility = RunnerView.Visibility = Visibility.Visible;
             Grid.SetColumn(RunnerDetails, 0);
             Grid.SetColumnSpan(RunnerDetails, 3);
         }
+        else RunnerView.Visibility = Visibility.Collapsed;
         LaunchBannerText.DataContext = card.Profile;
 
         ShowRunnerActions(card);

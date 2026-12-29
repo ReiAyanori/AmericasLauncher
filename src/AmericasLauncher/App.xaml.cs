@@ -39,7 +39,7 @@ public partial class App : Application
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Services.LocBox.Show("Portable mode needs a writable folder. Move the launcher to a folder you can write to."
-                    + "\n\n" + Services.Paths.Root + "\n" + ex.Message, "Americas Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
+                    + "\n\n" + Services.Paths.Root + "\n" + ex.Message, "ReiAyanori Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown(1);
                 return;
             }
@@ -76,7 +76,7 @@ public partial class App : Application
             ? text
             : Services.Localizer.T("Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log.")
               + "\n\n" + text;
-        var caption = closing ? "Americas Launcher crashed" : "Americas Launcher";
+        var caption = closing ? "ReiAyanori Launcher crashed" : "ReiAyanori Launcher";
         try
         {
             Services.LocBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Error);

@@ -19,104 +19,9 @@ public partial class MainWindow
 {
     private static readonly string[] LauncherSuffixes = ["-launcher", "_launcher", "-launch", "_launch"];
     private string? _selectedExternalFolder;
-    private bool _loadingExternalConfiguration;
 
     private ExternalLauncher? SelectedExternalLauncher => _config.ExternalLaunchers.FirstOrDefault(
         launcher => SameExternalPath(launcher.Folder, _selectedExternalFolder ?? ""));
-
-    private void RefreshExternalLaunchers()
-    {
-        LaunchGameCardList.Children.Clear();
-        var favorites = new HashSet<string>(_config.FavoriteRunnerIds, StringComparer.OrdinalIgnoreCase);
-        var launchers = _config.ExternalLaunchers.OrderByDescending(launcher => favorites.Contains(ExternalLauncherKey(launcher)));
-        _selectedExternalFolder = (SelectedExternalLauncher ?? launchers.FirstOrDefault())?.Folder;
-        foreach (var launcher in launchers)
-        {
-            var key = ExternalLauncherKey(launcher);
-            var favorite = favorites.Contains(key);
-            var card = new LaunchGameCard(ExternalLauncherName(launcher), Path.GetFileName(launcher.LauncherExe),
-                ReadLauncherIcon(launcher.LauncherExe), launcher.Folder == _selectedExternalFolder, favorite)
-            {
-                DataContext = launcher,
-                ToolTip = launcher.LauncherExe,
-            };
-            card.Click += (_, _) =>
-            {
-                _selectedExternalFolder = launcher.Folder;
-                foreach (LaunchGameCard row in LaunchGameCardList.Children)
-                    row.SetSelected(row == card);
-                ShowExternalLauncherDetails();
-            };
-            card.FavoriteClicked += () =>
-            {
-                SetRunnerFavorite(key, !favorite);
-                RefreshExternalLaunchers();
-                LaunchGameCardList.Children.OfType<LaunchGameCard>()
-                    .FirstOrDefault(row => row.DataContext == launcher)?.Focus();
-            };
-            LaunchGameCardList.Children.Add(card);
-        }
-        ShowExternalLauncherDetails();
-    }
-
-    private void ShowExternalLauncherDetails()
-    {
-        ExternalLauncherDetailContent.Children.Clear();
-        if (SelectedExternalLauncher is not { } launcher)
-        {
-            return;
-        }
-
-        var content = new StackPanel { Margin = new Thickness(20) };
-        var heading = new DockPanel();
-        if (ReadLauncherIcon(launcher.LauncherExe) is { } icon)
-        {
-            var image = new Image { Source = icon, Width = 48, Height = 48, Margin = new Thickness(0, 0, 12, 0) };
-            DockPanel.SetDock(image, Dock.Left);
-            heading.Children.Add(image);
-        }
-        var title = CardTitle(ExternalLauncherName(launcher));
-        title.FontSize = 26;
-        heading.Children.Add(title);
-        content.Children.Add(heading);
-        content.Children.Add(ExternalLauncherLabel(launcher.LauncherExe));
-        var open = ExternalAction("Open launcher", () => OpenExternalLauncher(launcher), "CompactPrimaryButton");
-        open.HorizontalAlignment = HorizontalAlignment.Left;
-        open.Margin = new Thickness(0, 14, 0, 0);
-        content.Children.Add(open);
-        ExternalLauncherDetailContent.Children.Add(Card(content, 12));
-
-        var paths = new StackPanel { Margin = new Thickness(20, 12, 20, 16) };
-        paths.Children.Add(ExternalLauncherLabel(string.Format(Localizer.T("Game EXE: {0}"), launcher.GameExe ?? Localizer.T("Not set"))));
-        paths.Children.Add(ExternalLauncherLabel(string.Format(Localizer.T("Saves: {0}"), ExternalLauncherSaves(launcher) ?? Localizer.T("Not found"))));
-        var actions = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-        actions.Children.Add(ExternalAction("Choose launcher EXE", () => ChooseExternalExecutable(launcher, game: false)));
-        actions.Children.Add(ExternalAction("Choose game EXE", () => ChooseExternalExecutable(launcher, game: true)));
-        actions.Children.Add(ExternalAction("Choose saves folder", () => ChooseExternalSaves(launcher)));
-        actions.Children.Add(ExternalAction("Remove", () =>
-        {
-            if (!CanEditExternalLauncher(launcher)) return;
-            _config.ExternalLaunchers.Remove(launcher);
-            SetRunnerFavorite(ExternalLauncherKey(launcher), false);
-            RefreshExternalLaunchers();
-        }));
-        paths.Children.Add(actions);
-        ExternalLauncherDetailContent.Children.Add(Card(new Expander
-        {
-            Header = Localizer.T("Launcher files"), Style = (Style)FindResource("CardExpanderStyle"),
-            Margin = new Thickness(12), Content = paths,
-        }, 0));
-    }
-
-    private Button ExternalAction(string label, Action action, string style = "CompactSecondaryButton")
-    {
-        var button = new Button
-        {
-            Content = Localizer.T(label), Style = (Style)FindResource(style), Margin = new Thickness(0, 0, 8, 4),
-        };
-        button.Click += (_, _) => action();
-        return button;
-    }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern uint ExtractIconExW(string file, int index, out IntPtr large, IntPtr small, uint count);
@@ -140,69 +45,6 @@ public partial class MainWindow
         finally { DestroyIcon(handle); }
     }
 
-    private void RefreshExternalConfiguration()
-    {
-        _loadingExternalConfiguration = true;
-        ExternalConfigurationRunnerBox.Items.Clear();
-        var selected = SelectedExternalLauncher ?? _config.ExternalLaunchers.FirstOrDefault();
-        ComboBoxItem? selectedItem = null;
-        foreach (var launcher in _config.ExternalLaunchers)
-        {
-            var item = new ComboBoxItem
-            {
-                Content = ExternalLauncherName(launcher), Tag = launcher.Folder,
-            };
-            ExternalConfigurationRunnerBox.Items.Add(item);
-            if (launcher == selected) selectedItem = item;
-        }
-        ExternalConfigurationRunnerBox.SelectedItem = selectedItem;
-        _loadingExternalConfiguration = false;
-        ExternalConfigurationEmpty.Visibility = selected == null ? Visibility.Visible : Visibility.Collapsed;
-        ExternalConfigurationEditor.Visibility = selected != null ? Visibility.Visible : Visibility.Collapsed;
-        if (selected != null) ShowExternalEnvironment(selected);
-    }
-
-    private void ExternalConfigurationRunner_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loadingExternalConfiguration || ExternalConfigurationRunnerBox.SelectedItem is not ComboBoxItem { Tag: string folder }) return;
-        _selectedExternalFolder = folder;
-        if (SelectedExternalLauncher is { } launcher) ShowExternalEnvironment(launcher);
-    }
-
-    private void ShowExternalEnvironment(ExternalLauncher launcher)
-    {
-        _selectedExternalFolder = launcher.Folder;
-        ExternalEnvironmentBox.Text = launcher.Environment == null ? "" : string.Join(
-            Environment.NewLine, launcher.Environment.Select(pair => $"{pair.Key}={pair.Value}"));
-        ExternalEnvironmentStatus.Text = "";
-    }
-
-    private void SaveExternalEnvironment_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedExternalLauncher is not { } launcher) return;
-        if (!CanEditExternalLauncher(launcher)) return;
-        var environment = LaunchOptionsService.ParseEnv(ExternalEnvironmentBox.Text, out var problems);
-        if (problems.Count > 0)
-        {
-            ExternalEnvironmentStatus.Text = problems[0];
-            return;
-        }
-        _config.ExternalLaunchers[_config.ExternalLaunchers.IndexOf(launcher)] = launcher with { Environment = environment };
-        _configService.Save(_config);
-        ExternalEnvironmentStatus.Text = Localizer.T("Environment saved.");
-    }
-
-    private void OpenConfiguredExternalLauncher_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedExternalLauncher is { } launcher) OpenExternalLauncher(launcher);
-    }
-
-    private static TextBlock ExternalLauncherLabel(string text) => new()
-    {
-        Text = Localizer.T(text), TextWrapping = TextWrapping.Wrap, Foreground = ThemeBrushes.Get("Text.Body"),
-        Margin = new Thickness(0, 4, 0, 0),
-    };
-
     private void AddExternalLauncher_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog { Title = Localizer.T("Choose the original launcher folder") };
@@ -214,6 +56,7 @@ public partial class MainWindow
             var exe = FindOriginalLauncher(folder) ?? PickExternalExecutable(folder, game: false);
             if (exe == null) return;
             _config.ExternalLaunchers.Add(new ExternalLauncher(folder, exe, GuessExternalGameExe(exe)));
+            IncludeDiscoveredLauncher(folder);
             _selectedExternalFolder = folder;
             SaveExternalLaunchers();
         }
@@ -409,7 +252,8 @@ public partial class MainWindow
         {
             if (_switchingSaves || ExternalLauncherRunning(launcher))
                 throw new IOException("Close the native launcher and game, and wait for save operations first.");
-            if (_sharedSaves.Read()?.Runners.Any(r => SameExternalPath(r.Id, ExternalLauncherKey(launcher))) == true)
+            if (_portableSync.Pending || _portableSync.Read() is { Enabled:true } sync && sync.Members.Any(r=>SameExternalPath(r.Id,ExternalLauncherKey(launcher))) ||
+                _sharedSaves.Read()?.Runners.Any(r => SameExternalPath(r.Id, ExternalLauncherKey(launcher))) == true)
                 throw new IOException("Turn off shared saves before editing or removing this launcher.");
             return true;
         }
@@ -420,21 +264,52 @@ public partial class MainWindow
         }
     }
 
+    private async Task SyncPortableWhileLeasedAsync(PortableSlotSync.State state)
+    {
+        await _saveBackupGate.WaitAsync();
+        _switchingSaves = _saveBackupBusy = true;
+        try
+        {
+            await Task.Run(() => _portableSync.SyncLocked(() => Dispatcher.Invoke(() => ConfirmPortableMembers(state))));
+        }
+        finally
+        {
+            _switchingSaves = _saveBackupBusy = false;
+            _saveBackupSeen.Clear();
+            _saveBackupGate.Release();
+            RefreshSharedSaveFolder();
+        }
+    }
+
     private async void OpenExternalLauncher(ExternalLauncher launcher)
     {
-        IDisposable? lease = null;
+        IDisposable? portableLease = null;
+        PortableSlotSync.State? activeSync = null;
         try
         {
             if (_switchingSaves || BlockedByRunningGame())
                 throw new IOException("Close the running launcher or game and wait for save operations first.");
             ConfirmExternalLaunchersClosed();
             var endpoint = ExternalSharedRunner(launcher)?.Folder;
-            if (endpoint == null && _sharedSaves.Read() is { Enabled: true })
-                throw new IOException("The native launcher save path is not verified. Check its data directory and environment settings before playing with shared saves.");
-            // Acquire before spawning, not when detection sees the game several seconds
-            // later. Keep the lock until the launcher and engine both exit.
-            lease = _sharedSaves.BeginVerifiedPlay(ExternalLauncherKey(launcher),
-                ExternalLauncherName(launcher), endpoint);
+            if (LegacySharingActive())
+                throw new IOException("Turn off the old junction-based shared saves from Save / Folders before opening native launchers.");
+            // Lock before launch, not after a delayed game detection. The real save
+            // directories stay in place, and the same lock spans both sync operations.
+            portableLease = _portableSync.Acquire();
+            if (_portableSync.Pending)
+                throw new IOException("Finish interrupted portable synchronization from Save / Folders before playing.");
+            if (_portableSync.Read() is { Enabled:true } sync)
+            {
+                var member = sync.Members.FirstOrDefault(r=>SameExternalPath(r.Id,ExternalLauncherKey(launcher)));
+                if (member != null)
+                {
+                    if (!_portableSync.IsMember(sync,member.Id,endpoint))
+                        throw new IOException("The native launcher save directory changed. Check the selected portable group.");
+                    activeSync = sync;
+                    await SyncPortableWhileLeasedAsync(sync);
+                }
+            }
+            ConfirmExternalLaunchersClosed();
             if (endpoint != null && !SameExternalPath(endpoint, ExternalSharedRunner(launcher)?.Folder ?? ""))
                 throw new IOException("The native launcher save directory changed. Refresh and try again.");
             var options = new ProcessStartInfo
@@ -455,6 +330,7 @@ public partial class MainWindow
                 await Task.Delay(1000);
                 quiet = await Task.Run(() => ExternalLauncherRunning(launcher)) ? 0 : quiet + 1;
             }
+            if (activeSync != null) await SyncPortableWhileLeasedAsync(activeSync);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException
             or IOException or UnauthorizedAccessException or ArgumentException)
@@ -463,9 +339,8 @@ public partial class MainWindow
         }
         finally
         {
-            try { lease?.Dispose(); }
-            catch (Exception ex) { LocBox.Show(ex.Message, "Shared saves", MessageBoxButton.OK, MessageBoxImage.Warning); }
-            if (lease != null)
+            portableLease?.Dispose();
+            if (portableLease != null)
             {
                 _saveBackupSeen.Clear();
                 if (SaveFoldersPanel.IsVisible || SharedSavesToggle.IsVisible) RefreshSharedSaveFolder();

@@ -24,69 +24,6 @@ public partial class MainWindow
         ApplySidebarState(animate: true);
     }
 
-    private void LaunchGroupToggle_Click(object sender, RoutedEventArgs e)
-    {
-        _config.LaunchMenuCollapsed = !_config.LaunchMenuCollapsed;
-        _configService.Save(_config);
-        ApplyLaunchGroupState(animate: true);
-    }
-
-    // Folds the runner pages (CNF, Darner) under Launch; the chevron turns with it.
-    private void ApplyLaunchGroupState(bool animate)
-    {
-        // The rail has no fold button. Keep the runner icons reachable while remembering the full menu preference.
-        bool folded = !_config.SidebarCollapsed && _config.LaunchMenuCollapsed;
-        AnimateLaunchSubItems(folded, animate && SystemParameters.ClientAreaAnimation);
-        double angle = folded ? 0 : 180;
-        if (animate && SystemParameters.ClientAreaAnimation)
-            LaunchGroupChevron.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
-                new DoubleAnimation(angle, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-        else
-        {
-            LaunchGroupChevron.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
-            LaunchGroupChevron.Angle = angle;
-        }
-        var tip = Localizer.T(folded ? "Show runner pages" : "Hide runner pages");
-        LaunchGroupToggle.ToolTip = tip;
-        AutomationProperties.SetName(LaunchGroupToggle, tip);
-    }
-
-    // The runner pages slide open/closed: height and opacity ease together, then the fixed height is
-    // released so the list sizes itself again (a language change can alter its height).
-    private void AnimateLaunchSubItems(bool fold, bool animate)
-    {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        LaunchSubItems.BeginAnimation(HeightProperty, null);
-        LaunchSubItems.BeginAnimation(OpacityProperty, null);
-        if (!animate)
-        {
-            LaunchSubItems.Height = double.NaN;
-            LaunchSubItems.Opacity = 1;
-            LaunchSubItems.Visibility = fold ? Visibility.Collapsed : Visibility.Visible;
-            return;
-        }
-
-        double from = LaunchSubItems.Visibility == Visibility.Visible ? LaunchSubItems.ActualHeight : 0;
-        LaunchSubItems.Visibility = Visibility.Visible;
-        LaunchSubItems.Height = double.NaN;
-        LaunchSubItems.Measure(new Size(LaunchSubItems.ActualWidth > 0 ? LaunchSubItems.ActualWidth : double.PositiveInfinity, double.PositiveInfinity));
-        double full = LaunchSubItems.DesiredSize.Height;
-        double to = fold ? 0 : full;
-        var duration = TimeSpan.FromMilliseconds(fold ? 160 : 220);
-
-        var height = new DoubleAnimation(from, to, duration) { EasingFunction = ease };
-        height.Completed += (_, _) =>
-        {
-            if ((!_config.SidebarCollapsed && _config.LaunchMenuCollapsed) != fold) return; // a newer toggle took over
-            LaunchSubItems.BeginAnimation(HeightProperty, null);
-            LaunchSubItems.Height = double.NaN;
-            if (fold) LaunchSubItems.Visibility = Visibility.Collapsed;
-        };
-        LaunchSubItems.BeginAnimation(HeightProperty, height);
-        LaunchSubItems.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(fold ? 1 : 0, fold ? 0 : 1, duration) { EasingFunction = ease });
-    }
-
     // Ambient glows: four soft, stretched blobs (two pink, two violet) that hug the sidebar's edges.
     // Each one wanders a short way at a time and keeps changing its own stretch and angle, so the
     // shapes stay irregular and never settle into circles. Low alpha, long eases, 30 fps.
@@ -180,8 +117,6 @@ public partial class MainWindow
         bool doAnimate = animate && SystemParameters.ClientAreaAnimation;
         double target = collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth;
 
-        ApplyLaunchGroupState(animate: doAnimate);
-
         if (doAnimate)
         {
             var duration = TimeSpan.FromMilliseconds(220);
@@ -229,15 +164,6 @@ public partial class MainWindow
             SettingsRailDot.Opacity = 1;
         }
 
-        SetImmediateVisible(LaunchSubLine, !collapsed);
-        LaunchGroupToggle.BeginAnimation(WidthProperty, null);
-        LaunchGroupToggle.BeginAnimation(MarginProperty, null);
-        LaunchGroupToggle.BeginAnimation(OpacityProperty, null);
-        LaunchGroupToggle.Width = collapsed ? 0 : 28;
-        LaunchGroupToggle.Margin = collapsed ? new Thickness(0) : new Thickness(0, 0, 3, 0);
-        LaunchGroupToggle.Opacity = 1;
-        LaunchGroupToggle.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-
         SetHeaderImmediate(NavPlayHeader, NavPlayLabel, NavPlayDivider, collapsed);
         SetHeaderImmediate(NavLibraryHeader, NavLibraryLabel, NavLibraryDivider, collapsed);
         SetHeaderImmediate(NavMoreHeader, NavMoreLabel, NavMoreDivider, collapsed);
@@ -281,9 +207,6 @@ public partial class MainWindow
             SettingsRailDot.BeginAnimation(OpacityProperty, dotFade);
         }
 
-        FadeElement(LaunchSubLine, !collapsed, collapsed ? hideSpan : showSpan, ease, gen, collapsed ? null : showDelay);
-        AnimateLaunchGroupToggle(collapsed, hideSpan, showSpan, showDelay, ease, gen);
-
         AnimateHeader(NavPlayHeader, NavPlayLabel, NavPlayDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
         AnimateHeader(NavLibraryHeader, NavLibraryLabel, NavLibraryDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
         AnimateHeader(NavMoreHeader, NavMoreLabel, NavMoreDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
@@ -293,41 +216,6 @@ public partial class MainWindow
         foreach (var item in SidebarNavItems())
             SetNavItemState(item, collapsed, animate: true, duration, ease, gen);
 
-    }
-
-    private void AnimateLaunchGroupToggle(bool collapsed, TimeSpan hideSpan, TimeSpan showSpan, TimeSpan showDelay, IEasingFunction ease, int gen)
-    {
-        if (collapsed)
-        {
-            if (LaunchGroupToggle.Visibility != Visibility.Visible) return;
-            var wAnim = new DoubleAnimation(0, hideSpan) { EasingFunction = ease };
-            wAnim.Completed += (_, _) =>
-            {
-                if (_sidebarAnimGeneration != gen) return;
-                LaunchGroupToggle.Visibility = Visibility.Collapsed;
-                LaunchGroupToggle.BeginAnimation(OpacityProperty, null);
-                LaunchGroupToggle.Opacity = 1;
-            };
-            LaunchGroupToggle.BeginAnimation(WidthProperty, wAnim);
-            LaunchGroupToggle.BeginAnimation(MarginProperty, new ThicknessAnimation(new Thickness(0), hideSpan) { EasingFunction = ease });
-            LaunchGroupToggle.BeginAnimation(OpacityProperty, new DoubleAnimation(0, hideSpan) { EasingFunction = ease });
-        }
-        else
-        {
-            if (LaunchGroupToggle.Visibility != Visibility.Visible)
-            {
-                LaunchGroupToggle.BeginAnimation(WidthProperty, null);
-                LaunchGroupToggle.BeginAnimation(MarginProperty, null);
-                LaunchGroupToggle.BeginAnimation(OpacityProperty, null);
-                LaunchGroupToggle.Width = 0;
-                LaunchGroupToggle.Margin = new Thickness(0);
-                LaunchGroupToggle.Opacity = 0;
-                LaunchGroupToggle.Visibility = Visibility.Visible;
-            }
-            LaunchGroupToggle.BeginAnimation(WidthProperty, new DoubleAnimation(28, showSpan) { EasingFunction = ease, BeginTime = showDelay });
-            LaunchGroupToggle.BeginAnimation(MarginProperty, new ThicknessAnimation(new Thickness(0, 0, 3, 0), showSpan) { EasingFunction = ease, BeginTime = showDelay });
-            LaunchGroupToggle.BeginAnimation(OpacityProperty, new DoubleAnimation(1, showSpan) { EasingFunction = ease, BeginTime = showDelay });
-        }
     }
 
     private void SetHeaderImmediate(Grid header, UIElement label, UIElement? divider, bool collapsed)
@@ -447,7 +335,7 @@ public partial class MainWindow
     // Top to bottom in SidebarContent. Also used for controller navigation.
     private RadioButton[] SidebarNavItems() =>
     [
-        LaunchGameNavButton, DarnerNavButton, LauncherConfigurationNavButton,
+        LaunchGameNavButton,
         SaveNavButton,
         PortStatusNavButton, SettingsNavButton
     ];

@@ -69,7 +69,7 @@ public partial class MainWindow
         };
         var name = new TextBlock
         {
-            Text = "Americas Launcher",
+            Text = "ReiAyanori Launcher",
             FontFamily = display,
             FontSize = 64,
             FontWeight = FontWeights.SemiBold,

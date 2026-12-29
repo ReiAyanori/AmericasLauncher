@@ -798,6 +798,7 @@ try
     SaveJunction.Create(linked, sibling);
     try { Check(!VodkaDefaultSaves.CanWrite(linked, directory: true), "linked destination cannot be written"); }
     finally { SaveJunction.Remove(linked, sibling); }
+    PortableSlotSyncChecks.Run();
     Console.WriteLine("Shared saves checks passed.");
 }
 finally

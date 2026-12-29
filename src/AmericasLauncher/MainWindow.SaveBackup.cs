@@ -112,6 +112,17 @@ public partial class MainWindow
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, folder));
         list.AddRange(_config.ExternalLaunchers.Select(ExternalLauncherSource));
+        // Portable members remain ordinary readable backup sources. The central snapshot
+        // is an extra read-only source; no whole-folder restore can overwrite it.
+        try
+        {
+            if (_portableSync.Pending)
+                list.RemoveAll(s=>s.Saves!=null && _portableSync.Protects(s.Saves));
+            else if (_portableSync.Read() is { } portable && Directory.Exists(_portableSync.Data(portable)))
+                list.Add(new BackupSource("Portable shared saves", _portableSync.Data(portable), portable.Central, true));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        { /* A damaged synchronization record does not stop unrelated backup histories. */ }
 
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
         var state = _sharedSaves.ReadAvailable();
@@ -813,7 +824,7 @@ public partial class MainWindow
                 : null)
             .OfType<BackupSource>()
             .ToList();
-        var isShared = _sharedSaves.Protection();
+        var isShared = SharedWriteProtection();
         var excluded = targets.RemoveAll(s => isShared(s.Saves!) || !CanRestoreVodkaTarget(s));
         if (store == _sharedSaves.Backups && _sharedSaves.ReadAvailable() is { } group && SharedSaves.CanRestore(group, e))
             targets.Insert(0, SharedSource(group));
@@ -859,6 +870,7 @@ public partial class MainWindow
             _autoSaveBusy = true;
             try
             {
+                using var portable = _portableSync.Acquire();
                 using var mutation = _sharedSaves.BeginPrivateMutation();
                 if (!CanRestoreVodkaTarget(target)) return "Restore cancelled: the selected saves folder changed.";
                 mutation.VerifyTarget(target.Saves!);
@@ -881,8 +893,9 @@ public partial class MainWindow
     }
 
     private bool CanRestoreVodkaTarget(BackupSource source) =>
-        source.SaveSourceId != RunnerIds.Vodka
-        || ConfirmSaveTarget(RunnerIds.Vodka, source.Saves, source.RedirectedVodka);
+        source.Saves != null && !_portableSync.Protects(source.Saves) &&
+        (source.SaveSourceId != RunnerIds.Vodka
+        || ConfirmSaveTarget(RunnerIds.Vodka, source.Saves, source.RedirectedVodka));
 
     private BackupSource? PickRestoreTarget(List<BackupSource> targets, SaveBackupStore.Entry e)
     {

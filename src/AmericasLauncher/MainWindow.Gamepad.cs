@@ -110,7 +110,7 @@ public partial class MainWindow
         // The update footer precedes the runner lists in the XAML, but is below them on screen.
         if (OtherRunnersBox.IsVisible && OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(OtherRunnersBox.SelectedItem)
             is ListBoxItem { IsEnabled: true, Focusable: true } runner && runner.Focus()) return;
-        var area = LaunchGameLibrary.IsVisible ? (FrameworkElement)LaunchGameLibrary : PageArea;
+        var area = LaunchGameLibrary.IsVisible && LaunchGameCardList.Children.Count > 0 ? (FrameworkElement)LaunchGameLibrary : PageArea;
         FindVisual<Control>(area, c => c.IsEnabled && c.IsVisible && c.Focusable && c.IsTabStop
             && c is ButtonBase or ListBoxItem or ComboBox or TabItem or TextBox or Slider)?.Focus();
     }
