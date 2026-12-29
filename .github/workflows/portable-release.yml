@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    name: Merge upstream, test and build
+    name: Prepare source, test and build
     if: github.repository == 'ReiAyanori/AmericasLauncher'
     runs-on: windows-latest
     timeout-minutes: 35
@@ -42,15 +42,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           base=$(git rev-parse HEAD)
-          git fetch --no-tags https://github.com/isaac-btw/AmericasLauncher.git refs/heads/main
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git merge --no-edit FETCH_HEAD; then
-            printf '### Upstream merge stopped\n\nResolve the conflicts on `portable-launchers` before releasing.\n\n```\n' >> "$GITHUB_STEP_SUMMARY"
-            git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
-            printf '```\n' >> "$GITHUB_STEP_SUMMARY"
-            git merge --abort || true
-            exit 1
+          # A direct UI/source push releases the exact reviewed branch; upstream sync is separate.
+          if [[ "$GITHUB_EVENT_NAME" != "push" ]]; then
+            git fetch --no-tags https://github.com/isaac-btw/AmericasLauncher.git refs/heads/main
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if ! git merge --no-edit FETCH_HEAD; then
+              printf '### Upstream merge stopped\n\nResolve the conflicts on `portable-launchers` before releasing.\n\n```\n' >> "$GITHUB_STEP_SUMMARY"
+              git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+              printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+              git merge --abort || true
+              exit 1
+            fi
           fi
 
           candidate=$(git rev-parse HEAD)
