@@ -74,6 +74,7 @@ public partial class MainWindow
         _bogdyBusy = true;
         SetBusy(true);
         var nvidia = RunnerService.BogdyNvidia;
+        var wasInstalled = BogdyPackage.InstalledTagFor(nvidia) != null;
         try
         {
             var release = chosen ?? (await BogdyPackage.ListAsync(nvidia)).FirstOrDefault();
@@ -86,6 +87,8 @@ public partial class MainWindow
             await BogdyPackage.InstallAsync(release, nvidia, _config.GameFolder, BogdyLog);
             UpdateBogdyCard(RunnerService.BogdyUpdate.Read(latestTag ?? release.Tag, nvidia));
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.RootFor(nvidia)}.");
+            if (!wasInstalled)
+                Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, Path.Combine(BogdyPackage.RootFor(nvidia), "data"), BogdyLog));
             return true;
         }
         catch (Exception ex)

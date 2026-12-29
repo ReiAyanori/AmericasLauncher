@@ -220,7 +220,10 @@ public partial class MainWindow
             UpdatePageRunnerUi();
         }
         if (installed && first)
+        {
             CoroqGameSettings_Click(this, new RoutedEventArgs());
+            OfferSaveCopyOnFirstInstall(BuiltInRunners.Coroq.Title, Path.Combine(CoroqService.Dir, "data"), CoroqLog);
+        }
     }
 
     private string? ResolveCoroqGameExe()

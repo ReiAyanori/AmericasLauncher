@@ -184,10 +184,11 @@ public partial class MainWindow
     // Use Pre-Settings for the runner that is still selected when the UI is idle.
     private void OfferFirstInstallPresets(RunnerProfile profile)
     {
-        if (!profile.Supports(RunnerCapability.FirstInstallPresets)) return;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
         {
-            if (SelectedProfile == profile) ShowVodkaPreSettings(profile);
+            if (SelectedProfile == profile && profile.Supports(RunnerCapability.FirstInstallPresets))
+                ShowVodkaPreSettings(profile);
+            OfferSaveCopyOnFirstInstall(profile.DisplayName, VodkaDataHome(profile), _runnerLogs.WriterFor(profile.Id));
         });
     }
 

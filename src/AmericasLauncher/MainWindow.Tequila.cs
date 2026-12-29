@@ -169,6 +169,7 @@ public partial class MainWindow
         {
             ShowTequilaRuntimeDialog();
             ShowTequilaGameSettings();
+            OfferSaveCopyOnFirstInstall(BuiltInRunners.Tequila.Title, TequilaService.DataDir, TequilaLog);
         }
     }
 
