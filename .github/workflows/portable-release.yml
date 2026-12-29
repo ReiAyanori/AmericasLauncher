@@ -1,9 +1,8 @@
-name: Sync and release Portable Launchers
+name: Release
 
 on:
-  schedule:
-    - cron: "23 */4 * * *"
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [main]
     paths: [.github/workflows/portable-release.yml]
@@ -52,19 +51,20 @@ jobs:
           fi
 
           candidate=$(git rev-parse HEAD)
-          # An independent numeric version sequence keeps it compatible with the in-app updater.
-          tag="v4.0.$GITHUB_RUN_NUMBER"
+          # Shared numbering for manual releases and scheduled upstream syncs.
           latest=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
-          if [[ "$latest" =~ ^v4\.0\.([0-9]+)$ ]]; then
-            if [[ "$(git rev-parse "refs/tags/$latest^{commit}")" == "$candidate" ]]; then
-              echo "This commit is already published as $latest." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            if (( GITHUB_RUN_NUMBER <= BASH_REMATCH[1] )); then
-              echo "::error::This run would publish a version older than $latest."
-              exit 1
-            fi
+          if [[ "$latest" =~ ^v4\.0\.([0-9]+)$ ]] && [[ "$(git rev-parse "refs/tags/$latest^{commit}")" == "$candidate" ]]; then
+            echo "This commit is already published as $latest." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          max=0
+          while IFS= read -r existing; do
+            if [[ "$existing" =~ ^v4\.0\.([0-9]+)$ ]]; then
+              n=$((10#${BASH_REMATCH[1]}))
+              if (( n > max )); then max=$n; fi
+            fi
+          done < <(git tag --list "v4.0.*")
+          tag="v4.0.$((max + 1))"
           {
             echo "ready=true"
             echo "base=$base"

@@ -1,0 +1,14 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-release:
+    if: github.repository == 'ReiAyanori/AmericasLauncher'
+    uses: ./.github/workflows/portable-release.yml
