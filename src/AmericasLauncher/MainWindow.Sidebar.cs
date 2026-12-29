@@ -47,7 +47,7 @@ public partial class MainWindow
         // Drift only while the launcher is in front. A moving glow keeps the graphics card drawing, also behind a
         // running game; the shapes finish their last move and then rest.
         Deactivated += (_, _) => _glowTimer.Stop();
-        Activated += (_, _) => _glowTimer.Start();
+        Activated += (_, _) => { if (!_consoleChromeActive) _glowTimer.Start(); };
     }
 
     private void AddGlow(byte r, byte g, byte b, double w, double h, bool leftEdge, double yFraction)

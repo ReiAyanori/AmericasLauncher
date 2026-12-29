@@ -2754,5 +2754,11 @@ Synchronize SARC slots now ||| 立即同步存档槽位
 Finish interrupted synchronization ||| 恢复中断的同步
 An interrupted portable synchronization needs recovery. Close all native launchers and select Finish. ||| 便携存档同步曾中断，请关闭全部原生启动器并点击完成。
 Updated: {0} (Beijing time) ||| 已更新：{0}（北京时间）
+Runner configuration ||| 运行器配置
+Native launcher available ||| 原生启动器就绪
+Launcher executable not found ||| 未找到启动器可执行文件
+Game executable detected ||| 已识别游戏可执行文件
+Game executable not configured ||| 游戏可执行文件尚未配置
+More actions ||| 更多操作
 """;
 }

@@ -22,6 +22,7 @@ public partial class MainWindow
     {
         var launchPage = LaunchGameNavButton.IsChecked == true;
         ExternalLibraryView.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
+        ApplyConsoleChrome(launchPage);
         if (launchPage)
         {
             _selection.LeaveRunnerPages();
