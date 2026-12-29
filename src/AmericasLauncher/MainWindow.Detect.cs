@@ -55,6 +55,10 @@ public partial class MainWindow
         if (LmbService.IsInstalled)
             foreach (var exe in new[] { "larp.exe", "larp-znver5.exe", "larp-alderlake.exe" })
                 AddBuiltIn(BuiltInRunners.Lmb, () => Path.Combine(LmbService.EngineDir, exe));
+        foreach (var launcher in _config.ExternalLaunchers)
+            if (launcher.GameExe is { } gameExe &&
+                !known.Any(game => string.Equals(game.Exe, gameExe, StringComparison.OrdinalIgnoreCase)))
+                Add(ExternalLauncherKey(launcher), ExternalLauncherName(launcher), () => gameExe);
         return known;
     }
 

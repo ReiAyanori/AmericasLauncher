@@ -12,6 +12,8 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
         && !(UpdateAvailable && autoUpdate);
 }
 
+public sealed record ExternalLauncher(string Folder, string LauncherExe, string? GameExe, string? SavesFolder = null);
+
 public sealed class AppConfig
 {
     // Startup may save migrated settings before the user edits anything. Keep
@@ -72,6 +74,7 @@ public sealed class AppConfig
 
     /// <summary>Runners the player already had: runner id to its exe.</summary>
     public Dictionary<string, string> LinkedRunners { get; set; } = new();
+    public List<ExternalLauncher> ExternalLaunchers { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
     // A player can explicitly adopt an existing copy even in a launcher's default folder.
     public List<string> PlayerRunnerFolders { get; set; } = new();

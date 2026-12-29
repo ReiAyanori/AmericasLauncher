@@ -96,6 +96,7 @@ public partial class MainWindow
         var list = RunnerSaveSources();
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, folder));
+        list.AddRange(_config.ExternalLaunchers.Select(ExternalLauncherSource));
 
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
         var state = _sharedSaves.ReadAvailable();

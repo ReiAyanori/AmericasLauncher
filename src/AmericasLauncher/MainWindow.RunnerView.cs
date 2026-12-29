@@ -21,6 +21,16 @@ public partial class MainWindow
 
     private void SyncRunnerNavigation()
     {
+        var launchPage = LaunchGameNavButton.IsChecked == true || LauncherConfigurationNavButton.IsChecked == true;
+        ExternalLaunchersView.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
+        if (launchPage)
+        {
+            _selection.LeaveRunnerPages();
+            RunnerView.Visibility = Visibility.Collapsed;
+            RefreshExternalLaunchers();
+            return;
+        }
+
         if (OtherRunnersNavButton.IsChecked == true)
         {
             // The previously selected row can be another CNF version while a
@@ -33,22 +43,7 @@ public partial class MainWindow
             _selection.ShowOtherRunners();
             SyncPageRunnerStates();
         }
-        else if (LaunchGameNavButton.IsChecked == true) OpenLaunchGamePage();
         else _selection.LeaveRunnerPages();
-    }
-
-    private void OpenLaunchGamePage()
-    {
-        // Opening a specific card also checks the sidebar button. Its synchronous
-        // navigation event must not replace the card requested by a shortcut.
-        if (_selection.Current?.Page == RunnerPage.LaunchGame) return;
-        if (_selection.TryResumeLaunchGame(CnfHoldsPage)) return;
-        if (_runnerRegistry.DefaultLaunchGameCard is not { } first) return;
-
-        // A missing profile can leave a CNF variant first in the list. Opening
-        // it must not redirect an unfinished configuration to another folder.
-        if (CanRestoreCard(first)) _selection.ShowLaunchGameCard(first);
-        else OpenCnfCard(CnfActive);
     }
 
     private bool CanRestoreCard(RunnerCard card) => _selection.CanRestoreCard(card, CnfHoldsPage);
@@ -69,8 +64,8 @@ public partial class MainWindow
         if (!card.IsLmb && !HideLmbPanel()) return false;
         if (card.Page == RunnerPage.LaunchGame)
         {
-            _selection.ShowLaunchGameCard(card);
             LaunchGameNavButton.IsChecked = true;
+            _selection.ShowLaunchGameCard(card);
         }
         else
         {
@@ -140,7 +135,7 @@ public partial class MainWindow
 
         ShowRunnerActions(card);
         BindRunnerConsole(card);
-        RunnerView.Visibility = Visibility.Visible;
+        RunnerView.Visibility = isLaunchGame ? Visibility.Collapsed : Visibility.Visible;
 
         if (card.IsLmb) EnsureLmbPanel();
         if (card.Cnf is { } runner) ShowCnfDetails(runner);
