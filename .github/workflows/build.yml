@@ -1,10 +1,13 @@
-name: Build
+name: Verify source (no installer)
 
 on:
   push:
-    branches: [main]
+    branches: [main, portable-launchers]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -24,16 +27,9 @@ jobs:
       - name: Run regression checks
         run: ./tests/run-checks.ps1
 
-      - name: Publish
-        run: >
-          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -o publish
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AmericasLauncher-win-x64
-          path: publish/
+      - name: Link to the official fork installer
+        if: always()
+        shell: pwsh
+        run: |
+          'This workflow checks source code. Download the Windows ZIP from [Portable Launchers Releases](https://github.com/ReiAyanori/AmericasLauncher/releases/latest).' |
+            Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
