@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using AmericasLauncher.Services;
 
+// An old upstream or mirror URL must never install over the customized launcher.
+Assert(LauncherUpdateService.IsOwnReleaseDownload("https://github.com/ReiAyanori/AmericasLauncher/releases/download/v4.0.1/AmericasLauncher-v4.0.1-win-x64.zip"), "custom release accepted");
+Assert(!LauncherUpdateService.IsOwnReleaseDownload("https://github.com/isaac-btw/AmericasLauncher/releases/download/v4.0.1/update.zip"), "upstream release ignored");
+Assert(!LauncherUpdateService.IsOwnReleaseDownload("https://git.gtahub.st/github/isaac-btw--AmericasLauncher/releases/download/v4.0.1/update.zip"), "upstream mirror ignored");
+
 var tempRoot = Path.Combine(Path.GetTempPath(), "AmericasLauncher-UpdateChecks-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(tempRoot);
 
