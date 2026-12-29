@@ -1370,6 +1370,23 @@ The Mods section will be improved and its mod list expanded. ||| Mods 板块将�
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| 将添加 Vodka、Larp-dilih 和 Gimzzy 运行器。
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| 想在启动器中使用新语言？请通过左下角的问题与请求链接提交您的语言请求。
 Add Custom Runner ||| 添加自定义运行器
+Configuration ||| 配置
+Add a custom runner in Configuration. ||| 请在「配置」中添加自定义运行器。
+Open launcher ||| 打开启动器
+Choose the original launcher folder ||| 选择原启动器所在目录
+Choose launcher EXE ||| 选择启动器 EXE
+Choose the original launcher EXE ||| 选择原启动器 EXE
+Choose game EXE ||| 选择游戏 EXE
+Choose the game EXE to monitor for backups ||| 选择用于检测退出并备份的游戏 EXE
+Choose the game executable that runs while playing. ||| 请选择游玩时实际运行的游戏程序。
+Choose saves folder ||| 选择存档目录
+Choose the saves folder or its data folder ||| 选择存档目录或其 data 目录
+No saves folder was found here. ||| 这里没有找到存档目录。
+Launcher: {0} ||| 启动器：{0}
+Game EXE: {0} ||| 游戏 EXE：{0}
+Saves: {0} ||| 存档：{0}
+Not set ||| 未设置
+Not found ||| 未找到
 Add to favourites ||| 添加到收藏
 Remove from favourites ||| 从收藏中移除
 Remove this custom runner? ||| 要移除此自定义运行器吗？

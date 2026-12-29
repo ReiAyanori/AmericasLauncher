@@ -32,9 +32,9 @@ public partial class MainWindow
             var actions = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
             if (configuring)
             {
-                row.Children.Add(ExternalLauncherLabel("Launcher: " + launcher.LauncherExe));
-                row.Children.Add(ExternalLauncherLabel("Game EXE: " + (launcher.GameExe ?? "Not set")));
-                row.Children.Add(ExternalLauncherLabel("Saves: " + (ExternalLauncherSaves(launcher) ?? "Not found")));
+                row.Children.Add(ExternalLauncherLabel(string.Format(Localizer.T("Launcher: {0}"), launcher.LauncherExe)));
+                row.Children.Add(ExternalLauncherLabel(string.Format(Localizer.T("Game EXE: {0}"), launcher.GameExe ?? Localizer.T("Not set"))));
+                row.Children.Add(ExternalLauncherLabel(string.Format(Localizer.T("Saves: {0}"), ExternalLauncherSaves(launcher) ?? Localizer.T("Not found"))));
                 AddAction("Choose launcher EXE", () => ChooseExternalExecutable(launcher, game: false));
                 AddAction("Choose game EXE", () => ChooseExternalExecutable(launcher, game: true));
                 AddAction("Choose saves folder", () => ChooseExternalSaves(launcher));
@@ -53,7 +53,7 @@ public partial class MainWindow
             {
                 var button = new Button
                 {
-                    Content = label, Style = (Style)FindResource("SecondaryButton"),
+                    Content = Localizer.T(label), Style = (Style)FindResource("SecondaryButton"),
                     Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 4),
                 };
                 button.Click += (_, _) => action();
@@ -64,13 +64,13 @@ public partial class MainWindow
 
     private static TextBlock ExternalLauncherLabel(string text) => new()
     {
-        Text = text, TextWrapping = TextWrapping.Wrap, Foreground = ThemeBrushes.Get("Text.Body"),
+        Text = Localizer.T(text), TextWrapping = TextWrapping.Wrap, Foreground = ThemeBrushes.Get("Text.Body"),
         Margin = new Thickness(0, 4, 0, 0),
     };
 
     private void AddExternalLauncher_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Choose the original launcher folder" };
+        var dialog = new OpenFolderDialog { Title = Localizer.T("Choose the original launcher folder") };
         if (dialog.ShowDialog(this) != true) return;
         var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dialog.FolderName));
         if (_config.ExternalLaunchers.Any(entry => SameExternalPath(entry.Folder, folder))) return;
@@ -131,7 +131,7 @@ public partial class MainWindow
     {
         var picker = new OpenFileDialog
         {
-            Title = game ? "Choose the game EXE to monitor for backups" : "Choose the original launcher EXE",
+            Title = Localizer.T(game ? "Choose the game EXE to monitor for backups" : "Choose the original launcher EXE"),
             InitialDirectory = folder, Filter = "Windows executables (*.exe)|*.exe", CheckFileExists = true,
         };
         return picker.ShowDialog(this) == true ? picker.FileName : null;
@@ -159,7 +159,7 @@ public partial class MainWindow
     {
         var picker = new OpenFolderDialog
         {
-            Title = "Choose the saves folder or its data folder", InitialDirectory = launcher.Folder,
+            Title = Localizer.T("Choose the saves folder or its data folder"), InitialDirectory = launcher.Folder,
         };
         if (picker.ShowDialog(this) != true) return;
         if (ResolveSavesFolder(picker.FolderName) is not { } saves)
@@ -202,7 +202,7 @@ public partial class MainWindow
             using var process = Process.Start(new ProcessStartInfo
             {
                 FileName = launcher.LauncherExe, WorkingDirectory = Path.GetDirectoryName(launcher.LauncherExe)!,
-                UseShellExecute = false,
+                UseShellExecute = true,
             });
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
