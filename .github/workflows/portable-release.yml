@@ -159,9 +159,15 @@ jobs:
 
           # A draft stays invisible to the updater until its ZIP has finished uploading.
           if ! draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+            notes="$RUNNER_TEMP/portable-release-notes.md"
+            {
+              printf 'Windows x64 standalone build for the portable-launchers branch.\n\n'
+              printf -- '- [Tested source](https://github.com/%s/commit/%s)\n' "$GITHUB_REPOSITORY" "$CANDIDATE_SHA"
+              printf -- '- [Build and regression checks](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            } > "$notes"
             gh release create "$RELEASE_TAG" --verify-tag --draft \
               --title "Americas Launcher Portable $RELEASE_TAG" \
-              --notes "Built from the tested portable-launchers commit $CANDIDATE_SHA."
+              --notes-file "$notes"
             draft=true
           fi
           if [[ "$draft" == true ]]; then
