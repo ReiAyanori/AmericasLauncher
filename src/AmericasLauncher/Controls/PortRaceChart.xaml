@@ -96,10 +96,16 @@
                                     <ColumnDefinition Width="78"/>
                                     <ColumnDefinition Width="132"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}"
-                                           FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"
-                                           VerticalAlignment="Center" TextWrapping="Wrap"
-                                           Margin="0,0,14,0"/>
+                                <DockPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconContentButton}"
+                                            Content="&#xE9F9;" Tag="{Binding ReportUrl}" Click="OpenPortWatch_Click"
+                                            ToolTip="Open this build's test report on portwatch-vi.xyz"
+                                            AutomationProperties.Name="Open this build's test report on portwatch-vi.xyz"
+                                            Margin="4,0,0,0"/>
+                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"
+                                               VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
                                 <ProgressBar Grid.Column="1" Style="{StaticResource RaceScoreBar}"
                                              Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"
                                              AutomationProperties.Name="{Binding ScoreText}"/>

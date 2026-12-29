@@ -1681,7 +1681,15 @@ public partial class MainWindow : Window
         try
         {
             var report = await _portStatus.FetchAsync();
-            PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
+            PortUpdatedText.Text = "Updated";
+            if (DateTimeOffset.TryParse(report.UpdatedAt, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var updated))
+            {
+                var beijing = updated.ToOffset(TimeSpan.FromHours(8)).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+                PortUpdatedText.Text = string.Format(Localizer.T("Updated: {0} (Beijing time)"), beijing);
+            }
+            else if (!string.IsNullOrWhiteSpace(report.UpdatedAt))
+                PortUpdatedText.Text = string.Format(Localizer.T("Updated: {0}"), report.UpdatedAt);
             PortRaceChart.SetEntries(report.Race);
         }
         catch (Exception ex)

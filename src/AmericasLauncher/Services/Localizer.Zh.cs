@@ -2753,5 +2753,6 @@ Choose an empty shared saves directory ||| 选择空的共享存档目录
 Synchronize SARC slots now ||| 立即同步存档槽位
 Finish interrupted synchronization ||| 恢复中断的同步
 An interrupted portable synchronization needs recovery. Close all native launchers and select Finish. ||| 便携存档同步曾中断，请关闭全部原生启动器并点击完成。
+Updated: {0} (Beijing time) ||| 已更新：{0}（北京时间）
 """;
 }
