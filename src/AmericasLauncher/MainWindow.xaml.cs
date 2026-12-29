@@ -154,7 +154,7 @@ public partial class MainWindow : Window
         Closed += (_, _) => DiscordRpcService.Shutdown();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { LaunchGameNavButton.IsChecked = true; Localizer.ApplyAll(); };   // the launcher opens the portable library
         Loaded += (_, _) => SyncLmbGameDir();   // LMB reads its game folder from lmb.toml; refresh it from Settings (MainWindow.Lmb.cs)
         if (_runnerRegistry.SkippedProfiles.Count > 0) Loaded += ShowSkippedRunnerProfiles;
         ReadCommandLine(args);   // --play <runner> from a shortcut (MainWindow.CommandLine.cs)
@@ -164,7 +164,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await RunnerLogos.LoadAsync(_runnerRegistry.Cards);
         Loaded += (_, _) => StartWelcomeIntroIfPending();   // MainWindow.Welcome.cs
         Loaded += async (_, _) => await FindGameOnFirstStartAsync();
-        Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
+        Loaded += (_, _) => UpdateTitleSection(LaunchGameNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
         Loaded += (_, _) => StartSaveBackupTimers();
         Loaded += (_, _) => RefreshVimpState();   // Servers shows only once VI:MP is installed (MainWindow.Vimp.cs)
@@ -1282,20 +1282,14 @@ public partial class MainWindow : Window
         UpdateTitleSection(sender as RadioButton);
         if (RunnerView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || DarnerView == null || HomeView == null || SaveView == null || ModsView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
-        HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (HomeNavButton.IsChecked == true) UpdateOneClickState();
-        ReleaseNotesView.Visibility = ReleaseNotesNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (ReleaseNotesNavButton.IsChecked == true) { LoadReleaseNotes(); _ = FetchAvailableReleaseAsync(); }
+        HomeView.Visibility = ReleaseNotesView.Visibility = Visibility.Collapsed;
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshBogdySavePage(); RefreshRdnaSavePage(); RefreshVodkaSavePage(); RefreshLmbSavePage(); _ = RefreshAutoSaveListAsync(); }
-        ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        // These upstream pages are intentionally unavailable in the portable-only fork.
+        ModsView.Visibility = RuntimeView.Visibility = Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true && SaveBackupsTab.IsChecked == true) _ = RefreshSaveBackupPageAsync();
-        if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
-        RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
-        if (ModsNavButton.IsChecked == true && ModsServersTab.IsChecked == true) _ = OpenServersPageAsync();   // VI:MP's servers, a tab of Mods
-        if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
+        if (PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
+        if (SaveNavButton.IsChecked == true) RefreshCnfPaths();
         DarnerView.Visibility = DarnerNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (DarnerNavButton.IsChecked == true) { UpdateDarnerState(); LoadDarnerSettings(); }
         SyncRunnerNavigation();
@@ -1685,13 +1679,8 @@ public partial class MainWindow : Window
         try
         {
             var report = await _portStatus.FetchAsync();
-            var leader = report.Leader;
             PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
-            PortLeaderNameText.Text = leader?.Name ?? "-";
-            PortOverallScoreText.Text = leader == null ? "--%" : leader.ScoreText;
-            PortOverallProgressBar.Value = leader?.Score ?? 0;
-            PortTop3Text.Text = $"Top 3 avg: {report.Top3Average:0.0}% · Reached: {leader?.Reached ?? "-"}";
-            PortRaceList.ItemsSource = report.Race;
+            PortRaceChart.SetEntries(report.Race);
         }
         catch (Exception ex)
         {

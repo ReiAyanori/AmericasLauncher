@@ -20,6 +20,9 @@ public partial class MainWindow
             .Select(s => new SharedSaves.Runner(s.SaveSourceId!, s.Label, s.Saves!)).ToList();
         if (FindSavesFolderIn(Path.Combine(MiniXsService.Dir, "data")) is { } saves)
             runners.Add(new(RunnerIds.MiniXs, BuiltInRunners.MiniXs.Title, saves));
+        foreach (var launcher in _config.ExternalLaunchers)
+            if (ExternalSharedRunner(launcher) is { } external)
+                runners.Add(external);
         return runners;
     }
 
@@ -38,6 +41,7 @@ public partial class MainWindow
         var redirected = IsRedirectedSaveTarget(RunnerIds.Vodka);
         void ConfirmSelection()
         {
+            ConfirmExternalLaunchersClosed();
             if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == RunnerIds.Vodka
                 && !ConfirmSaveTarget(RunnerIds.Vodka, r.Folder, redirected)))
                 throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
@@ -176,6 +180,9 @@ public partial class MainWindow
         Dispatcher.VerifyAccess();
         if (SaveRestoreBlockedByGameOrBusy() || !_saveBackupGate.Wait(0))
             throw new InvalidOperationException("Close the game and wait for save or folder operations to finish first.");
+
+        try { ConfirmExternalLaunchersClosed(); }
+        catch { _saveBackupGate.Release(); throw; }
 
         _switchingSaves = _saveBackupBusy = true;
         try

@@ -208,7 +208,7 @@ public partial class MainWindow
     {
         UpdateOneClickState();
         LocBox.Show("Setup completed.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
-        HomeNavButton.IsChecked = true;
+        LaunchGameNavButton.IsChecked = true;
     }
 
     /// <summary>Shown while a build runs: it can take a long time.</summary>

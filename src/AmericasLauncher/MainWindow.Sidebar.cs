@@ -247,12 +247,6 @@ public partial class MainWindow
         foreach (var item in SidebarNavItems())
             SetNavItemState(item, collapsed, animate: false, TimeSpan.Zero, null, _sidebarAnimGeneration);
 
-        CoffeeButton.Tag = collapsed ? "Rail" : null;
-        if (CoffeeButton.Content is StackPanel coffee && coffee.Children.Count > 1)
-        {
-            ((FrameworkElement)coffee.Children[0]).Margin = collapsed ? new Thickness(0) : new Thickness(2, 0, 12, 0);
-            SetImmediateVisible(coffee.Children[1], !collapsed);
-        }
     }
 
     private void AnimateSidebarContents(bool collapsed, TimeSpan duration, IEasingFunction ease, int gen)
@@ -299,12 +293,6 @@ public partial class MainWindow
         foreach (var item in SidebarNavItems())
             SetNavItemState(item, collapsed, animate: true, duration, ease, gen);
 
-        CoffeeButton.Tag = collapsed ? "Rail" : null;
-        if (CoffeeButton.Content is StackPanel coffee && coffee.Children.Count > 1)
-        {
-            ((FrameworkElement)coffee.Children[0]).Margin = collapsed ? new Thickness(0) : new Thickness(2, 0, 12, 0);
-            FadeElement(coffee.Children[1], !collapsed, collapsed ? hideSpan : showSpan, ease, gen, collapsed ? null : showDelay);
-        }
     }
 
     private void AnimateLaunchGroupToggle(bool collapsed, TimeSpan hideSpan, TimeSpan showSpan, TimeSpan showDelay, IEasingFunction ease, int gen)
@@ -392,92 +380,13 @@ public partial class MainWindow
     private void ApplyToolbarImmediate(bool collapsed)
     {
         SidebarToolbar.BeginAnimation(HeightProperty, null);
-        SidebarToolbar.Height = collapsed ? 148 : 36;
-
-        GithubPageButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        DiscussionsButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        DiscordButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        SidebarToolbar.Height = 36;
         QuitButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-
-        SetMarginImmediate(GithubPageButton, new Thickness(0));
-        SetMarginImmediate(DiscussionsButton, collapsed ? new Thickness(0, 36, 0, 0) : new Thickness(36, 0, 0, 0));
-        SetMarginImmediate(DiscordButton, collapsed ? new Thickness(0, 76, 0, 0) : new Thickness(78, 2, 0, 0));
-        SetMarginImmediate(QuitButton, collapsed ? new Thickness(0, 112, 0, 0) : new Thickness(0));
-
-        DiscordLabelHost.BeginAnimation(WidthProperty, null);
-        DiscordLabelHost.Width = double.NaN;
-        SetImmediateVisible(DiscordLabelHost, !collapsed);
+        SetMarginImmediate(QuitButton, new Thickness(0));
     }
 
-    private void AnimateToolbar(bool collapsed, TimeSpan duration, IEasingFunction ease, int gen)
-    {
-        double fromH = double.IsNaN(SidebarToolbar.Height) ? SidebarToolbar.ActualHeight : SidebarToolbar.Height;
-        double toH = collapsed ? 148 : 36;
-        SidebarToolbar.BeginAnimation(HeightProperty, null);
-        SidebarToolbar.Height = fromH;
-        var hAnim = new DoubleAnimation(fromH, toH, duration) { EasingFunction = ease };
-        hAnim.Completed += (_, _) =>
-        {
-            if (_sidebarAnimGeneration != gen) return;
-            SidebarToolbar.BeginAnimation(HeightProperty, null);
-            SidebarToolbar.Height = toH;
-        };
-        SidebarToolbar.BeginAnimation(HeightProperty, hAnim);
-
-        GithubPageButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        DiscussionsButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        DiscordButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        QuitButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-
-        AnimateMargin(GithubPageButton, new Thickness(0), duration, ease, gen);
-        AnimateMargin(DiscussionsButton, collapsed ? new Thickness(0, 36, 0, 0) : new Thickness(36, 0, 0, 0), duration, ease, gen);
-        AnimateMargin(DiscordButton, collapsed ? new Thickness(0, 76, 0, 0) : new Thickness(78, 2, 0, 0), duration, ease, gen);
-        AnimateMargin(QuitButton, collapsed ? new Thickness(0, 112, 0, 0) : new Thickness(0), duration, ease, gen);
-
-        if (collapsed)
-        {
-            if (DiscordLabelHost.Visibility != Visibility.Visible) return;
-            double fromW = double.IsNaN(DiscordLabelHost.Width) ? DiscordLabelHost.ActualWidth : DiscordLabelHost.Width;
-            DiscordLabelHost.BeginAnimation(WidthProperty, null);
-            DiscordLabelHost.Width = fromW;
-            var wAnim = new DoubleAnimation(fromW, 0, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease };
-            wAnim.Completed += (_, _) =>
-            {
-                if (_sidebarAnimGeneration != gen) return;
-                DiscordLabelHost.Visibility = Visibility.Collapsed;
-                DiscordLabelHost.BeginAnimation(WidthProperty, null);
-                DiscordLabelHost.Width = double.NaN;
-                DiscordLabelHost.BeginAnimation(OpacityProperty, null);
-                DiscordLabelHost.Opacity = 1;
-            };
-            DiscordLabelHost.BeginAnimation(WidthProperty, wAnim);
-            DiscordLabelHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(110)) { EasingFunction = ease });
-        }
-        else
-        {
-            if (DiscordLabelHost.Visibility != Visibility.Visible)
-            {
-                DiscordLabelHost.BeginAnimation(WidthProperty, null);
-                DiscordLabelHost.BeginAnimation(OpacityProperty, null);
-                DiscordLabelHost.Width = 0;
-                DiscordLabelHost.Opacity = 0;
-                DiscordLabelHost.Visibility = Visibility.Visible;
-            }
-            DiscordButtonLabel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            double toW = DiscordButtonLabel.DesiredSize.Width;
-            double fromW = double.IsNaN(DiscordLabelHost.Width) ? DiscordLabelHost.ActualWidth : DiscordLabelHost.Width;
-            var wAnim = new DoubleAnimation(fromW, toW, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease };
-            wAnim.Completed += (_, _) =>
-            {
-                if (_sidebarAnimGeneration != gen) return;
-                DiscordLabelHost.BeginAnimation(WidthProperty, null);
-                DiscordLabelHost.Width = double.NaN;
-            };
-            DiscordLabelHost.BeginAnimation(WidthProperty, wAnim);
-            DiscordLabelHost.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease, BeginTime = TimeSpan.FromMilliseconds(30) });
-        }
-    }
+    private void AnimateToolbar(bool collapsed, TimeSpan duration, IEasingFunction ease, int gen) =>
+        ApplyToolbarImmediate(collapsed);
 
     private static void SetImmediateVisible(UIElement element, bool visible)
     {
@@ -538,9 +447,9 @@ public partial class MainWindow
     // Top to bottom in SidebarContent. Also used for controller navigation.
     private RadioButton[] SidebarNavItems() =>
     [
-        HomeNavButton, LaunchGameNavButton, DarnerNavButton, LauncherConfigurationNavButton,
-        SaveNavButton, ModsNavButton, RuntimeNavButton, DownloadGameNavButton,
-        ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton
+        LaunchGameNavButton, DarnerNavButton, LauncherConfigurationNavButton,
+        SaveNavButton,
+        PortStatusNavButton, SettingsNavButton
     ];
 
     // Icon items keep their icon (and the Settings update dot); every other child is the label.

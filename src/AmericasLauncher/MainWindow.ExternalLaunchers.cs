@@ -95,6 +95,7 @@ public partial class MainWindow
         actions.Children.Add(ExternalAction("Choose saves folder", () => ChooseExternalSaves(launcher)));
         actions.Children.Add(ExternalAction("Remove", () =>
         {
+            if (!CanEditExternalLauncher(launcher)) return;
             _config.ExternalLaunchers.Remove(launcher);
             SetRunnerFavorite(ExternalLauncherKey(launcher), false);
             RefreshExternalLaunchers();
@@ -179,6 +180,7 @@ public partial class MainWindow
     private void SaveExternalEnvironment_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedExternalLauncher is not { } launcher) return;
+        if (!CanEditExternalLauncher(launcher)) return;
         var environment = LaunchOptionsService.ParseEnv(ExternalEnvironmentBox.Text, out var problems);
         if (problems.Count > 0)
         {
@@ -273,6 +275,7 @@ public partial class MainWindow
 
     private void ChooseExternalExecutable(ExternalLauncher launcher, bool game)
     {
+        if (!CanEditExternalLauncher(launcher)) return;
         if (PickExternalExecutable(launcher.Folder, game) is not { } exe) return;
         if (game && SameExternalPath(exe, launcher.LauncherExe))
         {
@@ -291,6 +294,7 @@ public partial class MainWindow
 
     private void ChooseExternalSaves(ExternalLauncher launcher)
     {
+        if (!CanEditExternalLauncher(launcher)) return;
         var picker = new OpenFolderDialog
         {
             Title = Localizer.T("Choose the saves folder or its data folder"), InitialDirectory = launcher.Folder,
@@ -329,10 +333,110 @@ public partial class MainWindow
             ?? FindSavesFolderIn(Path.Combine(folder, "runner", "data"));
     }
 
-    private static void OpenExternalLauncher(ExternalLauncher launcher)
+    // A manually picked folder is only a backup source. Sharing requires the native
+    // launcher's configured data root and exactly one existing title/saves endpoint.
+    private static SharedSaves.Runner? ExternalSharedRunner(ExternalLauncher launcher)
     {
         try
         {
+            if (!File.Exists(launcher.LauncherExe) || launcher.GameExe == null || !File.Exists(launcher.GameExe))
+                return null;
+            var folder = Path.GetDirectoryName(launcher.LauncherExe)!;
+            var config = Path.Combine(folder, "launcher-config.json");
+            if (!File.Exists(config)) return null;
+            using var json = JsonDocument.Parse(File.ReadAllText(config));
+            if (!json.RootElement.TryGetProperty("paths", out var paths)
+                || !paths.TryGetProperty("dataDir", out var dataDir)
+                || dataDir.GetString() is not { Length: > 0 } data) return null;
+            var fullData = Path.TrimEndingDirectorySeparator(Path.GetFullPath(data, folder));
+            // Conflicting environment and config make the effective endpoint ambiguous.
+            foreach (var name in new[] { "LARP_DATA_DIR", "KOVAK_DATA_DIR", "TEQUILA_DATA_DIR", "VODKA_DATA_DIR" })
+            {
+                var env = launcher.Environment?.FirstOrDefault(x =>
+                    string.Equals(x.Key, name, StringComparison.OrdinalIgnoreCase)).Value
+                    ?? Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrWhiteSpace(env) &&
+                    !SameExternalPath(Path.TrimEndingDirectorySeparator(Path.GetFullPath(env, folder)), fullData))
+                    return null;
+            }
+            if (!Directory.Exists(fullData) || fullData.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+            var candidates = Directory.EnumerateDirectories(fullData)
+                .Where(title => Path.GetFileName(title) is { Length: 8 } id && id.All(Uri.IsHexDigit))
+                .Select(title => Path.Combine(title, "saves")).Where(Directory.Exists).Take(2).ToList();
+            if (candidates.Count != 1) return null;
+            var endpoint = Path.GetFullPath(candidates[0]);
+            if (launcher.SavesFolder != null && !SameExternalPath(
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(launcher.SavesFolder)), endpoint)) return null;
+            return new SharedSaves.Runner(ExternalLauncherKey(launcher), ExternalLauncherName(launcher), endpoint);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException
+            or ArgumentException or InvalidOperationException or NotSupportedException) { return null; }
+    }
+
+    private static bool ExternalLauncherRunning(ExternalLauncher launcher)
+    {
+        // The engine may remain alive after its native launcher window closes.
+        var processes = RunningProcess.StartedFrom(launcher.Folder);
+        try { if (processes.Count > 0) return true; }
+        finally { foreach (var process in processes) process.Dispose(); }
+        foreach (var exe in new[] { launcher.LauncherExe, launcher.GameExe })
+        {
+            if (string.IsNullOrWhiteSpace(exe)) continue;
+            var named = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe));
+            try
+            {
+                foreach (var process in named)
+                {
+                    using var running = RunningProcess.Open(process.Id);
+                    if (!process.HasExited && (running == null || SameExternalPath(running.Path, exe))) return true;
+                }
+            }
+            finally { foreach (var process in named) process.Dispose(); }
+        }
+        return false;
+    }
+
+    private void ConfirmExternalLaunchersClosed()
+    {
+        foreach (var launcher in _config.ExternalLaunchers)
+            if (ExternalLauncherRunning(launcher))
+                throw new IOException("Close the native launcher and game first: " + ExternalLauncherName(launcher));
+    }
+
+    private bool CanEditExternalLauncher(ExternalLauncher launcher)
+    {
+        try
+        {
+            if (_switchingSaves || ExternalLauncherRunning(launcher))
+                throw new IOException("Close the native launcher and game, and wait for save operations first.");
+            if (_sharedSaves.Read()?.Runners.Any(r => SameExternalPath(r.Id, ExternalLauncherKey(launcher))) == true)
+                throw new IOException("Turn off shared saves before editing or removing this launcher.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show(ex.Message, "Configuration", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+    }
+
+    private async void OpenExternalLauncher(ExternalLauncher launcher)
+    {
+        IDisposable? lease = null;
+        try
+        {
+            if (_switchingSaves || BlockedByRunningGame())
+                throw new IOException("Close the running launcher or game and wait for save operations first.");
+            ConfirmExternalLaunchersClosed();
+            var endpoint = ExternalSharedRunner(launcher)?.Folder;
+            if (endpoint == null && _sharedSaves.Read() is { Enabled: true })
+                throw new IOException("The native launcher save path is not verified. Check its data directory and environment settings before playing with shared saves.");
+            // Acquire before spawning, not when detection sees the game several seconds
+            // later. Keep the lock until the launcher and engine both exit.
+            lease = _sharedSaves.BeginVerifiedPlay(ExternalLauncherKey(launcher),
+                ExternalLauncherName(launcher), endpoint);
+            if (endpoint != null && !SameExternalPath(endpoint, ExternalSharedRunner(launcher)?.Folder ?? ""))
+                throw new IOException("The native launcher save directory changed. Refresh and try again.");
             var options = new ProcessStartInfo
             {
                 FileName = launcher.LauncherExe, WorkingDirectory = Path.GetDirectoryName(launcher.LauncherExe)!,
@@ -342,11 +446,30 @@ public partial class MainWindow
                 foreach (var (name, value) in environment)
                     if (LaunchOptionsService.IsValidName(name) && LaunchOptionsService.CheckValue(value) == null)
                         options.Environment[name] = value;
-            using var process = Process.Start(options);
+            using var process = Process.Start(options) ?? throw new IOException("Could not start the native launcher.");
+            await process.WaitForExitAsync();
+            // Allow a short child-process handoff before releasing the lock.
+            var quiet = 0;
+            while (quiet < 3)
+            {
+                await Task.Delay(1000);
+                quiet = await Task.Run(() => ExternalLauncherRunning(launcher)) ? 0 : quiet + 1;
+            }
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException
+            or IOException or UnauthorizedAccessException or ArgumentException)
         {
             LocBox.Show(ex.Message, "Open launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            try { lease?.Dispose(); }
+            catch (Exception ex) { LocBox.Show(ex.Message, "Shared saves", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            if (lease != null)
+            {
+                _saveBackupSeen.Clear();
+                if (SaveFoldersPanel.IsVisible || SharedSavesToggle.IsVisible) RefreshSharedSaveFolder();
+            }
         }
     }
 

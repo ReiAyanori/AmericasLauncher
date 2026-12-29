@@ -1,0 +1,177 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: [.github/workflows/portable-release.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-launchers-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Merge upstream, test and build
+    if: github.repository == 'ReiAyanori/AmericasLauncher'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    outputs:
+      ready: ${{ steps.candidate.outputs.ready }}
+      base: ${{ steps.candidate.outputs.base }}
+      candidate: ${{ steps.candidate.outputs.candidate }}
+      tag: ${{ steps.candidate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: portable-launchers
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare tested release candidate
+        id: candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(git rev-parse HEAD)
+          git fetch --no-tags https://github.com/isaac-btw/AmericasLauncher.git refs/heads/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit FETCH_HEAD; then
+            printf '### Upstream merge stopped\n\nResolve the conflicts on `portable-launchers` before releasing.\n\n```\n' >> "$GITHUB_STEP_SUMMARY"
+            git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+            printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort || true
+            exit 1
+          fi
+
+          candidate=$(git rev-parse HEAD)
+          # Shared numbering for manual releases and scheduled upstream syncs.
+          latest=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [[ "$latest" =~ ^v4\.0\.([0-9]+)$ ]] && [[ "$(git rev-parse "refs/tags/$latest^{commit}")" == "$candidate" ]]; then
+            echo "This commit is already published as $latest." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          max=0
+          while IFS= read -r existing; do
+            if [[ "$existing" =~ ^v4\.0\.([0-9]+)$ ]]; then
+              n=$((10#${BASH_REMATCH[1]}))
+              if (( n > max )); then max=$n; fi
+            fi
+          done < <(git tag --list "v4.0.*")
+          tag="v4.0.$((max + 1))"
+          {
+            echo "ready=true"
+            echo "base=$base"
+            echo "candidate=$candidate"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.candidate.outputs.ready == 'true'
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run regression checks
+        if: steps.candidate.outputs.ready == 'true'
+        run: ./tests/run-checks.ps1
+
+      - name: Publish and package Windows x64
+        if: steps.candidate.outputs.ready == 'true'
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
+          BASE_SHA: ${{ steps.candidate.outputs.base }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.candidate }}
+        run: |
+          $version = $env:RELEASE_TAG.TrimStart('v')
+          $publish = Join-Path $env:RUNNER_TEMP 'portable-publish'
+          New-Item -ItemType Directory -Path release-package | Out-Null
+          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained true -p:Version=$version -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o $publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path -LiteralPath (Join-Path $publish 'AmericasLauncher.exe'))) { throw 'Windows executable is missing.' }
+          Compress-Archive -Path "$publish/*" -DestinationPath "release-package/AmericasLauncher-$env:RELEASE_TAG-win-x64.zip"
+          if ($env:CANDIDATE_SHA -ne $env:BASE_SHA) {
+            git bundle create release-package/candidate.bundle HEAD "^$env:BASE_SHA"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: steps.candidate.outputs.ready == 'true'
+        with:
+          name: portable-launchers-release
+          path: release-package/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish tested commit to the fork
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: portable-launchers
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-launchers-release
+          path: release-package
+
+      - name: Publish ZIP and make the release available
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ needs.build.outputs.base }}
+          CANDIDATE_SHA: ${{ needs.build.outputs.candidate }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          current=$(git rev-parse HEAD)
+          if [[ "$current" != "$BASE_SHA" && "$current" != "$CANDIDATE_SHA" ]]; then
+            echo "::error::portable-launchers changed during the build. Run again with its current head."
+            exit 1
+          fi
+          if [[ "$current" != "$CANDIDATE_SHA" ]]; then
+            git fetch ./release-package/candidate.bundle HEAD
+            [[ "$(git rev-parse FETCH_HEAD)" == "$CANDIDATE_SHA" ]]
+          fi
+          git merge-base --is-ancestor "$current" "$CANDIDATE_SHA"
+
+          asset="release-package/AmericasLauncher-$RELEASE_TAG-win-x64.zip"
+          [[ -s "$asset" ]]
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            [[ "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" == "$CANDIDATE_SHA" ]]
+          else
+            git tag "$RELEASE_TAG" "$CANDIDATE_SHA"
+          fi
+          git push --atomic --force-with-lease="refs/heads/portable-launchers:$current" origin \
+            "$CANDIDATE_SHA:refs/heads/portable-launchers" "refs/tags/$RELEASE_TAG"
+
+          # A draft stays invisible to the updater until its ZIP has finished uploading.
+          if ! draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+            notes="$RUNNER_TEMP/portable-release-notes.md"
+            {
+              printf 'Windows x64 standalone build for the portable-launchers branch.\n\n'
+              printf -- '- [Tested source](https://github.com/%s/commit/%s)\n' "$GITHUB_REPOSITORY" "$CANDIDATE_SHA"
+              printf -- '- [Build and regression checks](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            } > "$notes"
+            gh release create "$RELEASE_TAG" --verify-tag --draft \
+              --title "Americas Launcher Portable $RELEASE_TAG" \
+              --notes-file "$notes"
+            draft=true
+          fi
+          if [[ "$draft" == true ]]; then
+            gh release upload "$RELEASE_TAG" "$asset" --clobber
+            gh release edit "$RELEASE_TAG" --draft=false --latest
+          fi
+          echo "Published [$RELEASE_TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG)." >> "$GITHUB_STEP_SUMMARY"
