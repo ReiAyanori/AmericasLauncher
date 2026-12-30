@@ -5,9 +5,15 @@
 
     <!-- Glass depth, reflective tint and common lighting -->
     <LinearGradientBrush x:Key="Glass.Island" StartPoint="0,0" EndPoint="0.8,1">
-        <GradientStop Color="#EBF8FAFF" Offset="0"/>
-        <GradientStop Color="#CDECF3FC" Offset="1"/>
+        <GradientStop Color="#D9F8FCFF" Offset="0"/>
+        <GradientStop Color="#A6E7F1FC" Offset="0.29"/>
+        <GradientStop Color="#91D8E6F9" Offset="1"/>
     </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.UtilityVeil" StartPoint="0,0" EndPoint="0.7,1">
+        <GradientStop Color="#D3EFF4FC" Offset="0"/>
+        <GradientStop Color="#CFEDF3FC" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.TitleVeil" Color="#DCEDF4FD"/>
     <LinearGradientBrush x:Key="Glass.Navigation" StartPoint="0,0" EndPoint="0.8,1">
         <GradientStop Color="#F0F9FBFF" Offset="0"/>
         <GradientStop Color="#CEE5EDFA" Offset="1"/>

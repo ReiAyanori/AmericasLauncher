@@ -7,6 +7,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using AmericasLauncher.Controls;
@@ -19,13 +20,11 @@ public partial class MainWindow
 {
     // This file owns view presentation exclusively. Path selection, launch preflight,
     // save protection, registration and favorites still use the existing handlers.
-    private ImageSource? _consoleWallpaper;
     private Grid? _consoleActiveLayer;
     private string? _consoleAccentKey, _consoleTitleKey;
     private int _consoleBackdropGeneration;
-    private bool _consoleChromeActive;
-    private readonly Dictionary<string, object> _consoleSidebarPrevious = new();
-    private readonly HashSet<string> _consoleSidebarAdded = new();
+    private bool _consoleWallpaperInitialized;
+    private readonly BlurEffect _utilityWallpaperBlur = new() { Radius = 32, RenderingBias = RenderingBias.Performance };
 
     private static SolidColorBrush ConsoleBrush(string color)
     {
@@ -34,53 +33,28 @@ public partial class MainWindow
         return brush;
     }
 
-    private void ApplyConsoleChrome(bool enabled)
+    private void ApplyConsoleChrome(bool launchPage)
     {
-        if (_consoleChromeActive == enabled) return;
-        _consoleChromeActive = enabled;
-        ConsoleBackdrop.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
-        NavPlayHeader.Visibility = NavLibraryHeader.Visibility = NavMoreHeader.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
-        if (enabled)
+        ConsoleLaunchVignette.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
+        ConsoleUtilityVeil.Visibility = launchPage ? Visibility.Collapsed : Visibility.Visible;
+        ConsoleWallpaperLayers.Effect = launchPage ? null : _utilityWallpaperBlur;
+
+        if (!launchPage) CloseExternalConfiguration(restoreFocus: false);
+        if (_consoleWallpaperInitialized) return;
+        _consoleWallpaperInitialized = true;
+
+        try
         {
-            SidebarPanel.Background = ConsoleBrush("#73202A3B");
-            SidebarPanel.BorderBrush = ConsoleBrush("#35FFFFFF");
-            foreach (var pair in new Dictionary<string,string> {
-                ["Text.Heading"]="#FFFFFF", ["Text.Primary"]="#F6F8FF", ["Text.Secondary"]="#D4DFED",
-                ["Text.Body"]="#E5EBF5", ["Text.Tertiary"]="#BAC7DB", ["Glass.Reflection"]="#38FFFFFF", ["Glass.Edge"]="#45FFFFFF",
-                ["Nav.Hover"]="#20FFFFFF", ["Border.Divider"]="#00FFFFFF", ["Border.Subtle"]="#24FFFFFF",
-                ["Accent.Light"]="#EBF3FF", ["Focus.Brush"]="#FFFFFF", ["Surface.Input"]="#30203249"
-            })
-            {
-                if (SidebarPanel.Resources.Contains(pair.Key)) _consoleSidebarPrevious[pair.Key] = SidebarPanel.Resources[pair.Key];
-                else _consoleSidebarAdded.Add(pair.Key);
-                SidebarPanel.Resources[pair.Key] = ConsoleBrush(pair.Value);
-            }
-            if (_consoleWallpaper == null)
-            {
-                try
-                {
-                    var bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = new Uri("pack://application:,,,/assets/background.jpg", UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.EndInit();
-                    bitmap.Freeze();
-                    _consoleWallpaper = bitmap;
-                }
-                catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException)
-                { /* Keep the neutral cinematic canvas if the bundled art is unavailable. */ }
-            }
-            ConsoleWallpaperA.Source = ConsoleWallpaperB.Source = _consoleWallpaper;
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri("pack://application:,,,/assets/background.jpg", UriKind.Absolute);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            ConsoleWallpaperA.Source = ConsoleWallpaperB.Source = bitmap;
         }
-        else
-        {
-            CloseExternalConfiguration(restoreFocus:false);
-            SidebarPanel.ClearValue(Border.BackgroundProperty);
-            SidebarPanel.ClearValue(Border.BorderBrushProperty);
-            foreach (var key in _consoleSidebarAdded) SidebarPanel.Resources.Remove(key);
-            foreach (var pair in _consoleSidebarPrevious) SidebarPanel.Resources[pair.Key] = pair.Value;
-            _consoleSidebarAdded.Clear(); _consoleSidebarPrevious.Clear();
-        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException)
+        { /* Keep the neutral cinematic canvas if the bundled art is unavailable. */ }
     }
 
     private void RefreshExternalLaunchers()

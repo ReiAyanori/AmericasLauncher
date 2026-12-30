@@ -392,7 +392,47 @@
             </Viewbox>
         </Grid>
 
-        <Border Grid.Row="0" Background="Transparent">
+        <!-- Wallpaper is window-sized. The page and sidebar gutters apply only to foreground content. -->
+        <Grid x:Name="ConsoleBackdrop" Grid.RowSpan="3" ClipToBounds="True" IsHitTestVisible="False"
+              FlowDirection="LeftToRight" Background="#111522" Visibility="{Binding Visibility, ElementName=MainArea}">
+            <Grid x:Name="ConsoleWallpaperLayers">
+                <Grid x:Name="ConsoleBackdropA">
+                    <Image x:Name="ConsoleWallpaperA" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border x:Name="ConsoleTintA" Opacity="0.28"/>
+                </Grid>
+                <Grid x:Name="ConsoleBackdropB" Opacity="0">
+                    <Image x:Name="ConsoleWallpaperB" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border x:Name="ConsoleTintB" Opacity="0.28"/>
+                </Grid>
+            </Grid>
+            <Grid x:Name="ConsoleLaunchVignette" Visibility="Collapsed">
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                            <GradientStop Color="#E9111522" Offset="0"/>
+                            <GradientStop Color="#AB111522" Offset="0.27"/>
+                            <GradientStop Color="#30111522" Offset="0.64"/>
+                            <GradientStop Color="#08111522" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#76111522" Offset="0"/>
+                            <GradientStop Color="#00111522" Offset="0.42"/>
+                            <GradientStop Color="#15111522" Offset="0.60"/>
+                            <GradientStop Color="#E6111522" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border VerticalAlignment="Top" Height="{Binding ActualHeight, ElementName=TitleBar}"
+                        Background="{DynamicResource Glass.TitleVeil}"/>
+            </Grid>
+            <Border x:Name="ConsoleUtilityVeil" Background="{DynamicResource Glass.UtilityVeil}"/>
+        </Grid>
+
+        <Border x:Name="TitleBar" Grid.Row="0" Background="Transparent">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="240"/>
@@ -484,41 +524,8 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- A single cinematic canvas behind the launch page and floating sidebar. -->
-            <Grid x:Name="ConsoleBackdrop" Grid.ColumnSpan="3" Visibility="Collapsed" ClipToBounds="True" IsHitTestVisible="False" Background="#111522">
-                <Grid x:Name="ConsoleBackdropA">
-                    <Image x:Name="ConsoleWallpaperA" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <Border x:Name="ConsoleTintA" Opacity="0.28"/>
-                </Grid>
-                <Grid x:Name="ConsoleBackdropB" Opacity="0">
-                    <Image x:Name="ConsoleWallpaperB" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <Border x:Name="ConsoleTintB" Opacity="0.28"/>
-                </Grid>
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                            <GradientStop Color="#E9111522" Offset="0"/>
-                            <GradientStop Color="#AB111522" Offset="0.27"/>
-                            <GradientStop Color="#30111522" Offset="0.64"/>
-                            <GradientStop Color="#08111522" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#76111522" Offset="0"/>
-                            <GradientStop Color="#00111522" Offset="0.42"/>
-                            <GradientStop Color="#15111522" Offset="0.60"/>
-                            <GradientStop Color="#E6111522" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-            </Grid>
-
-            <Border Grid.Column="0" Style="{StaticResource GlassElevation}"/>
             <Border x:Name="SidebarPanel" Grid.Column="0" Width="232"
-                    Style="{StaticResource GlassNavigation}" ClipToBounds="True">
+                    Style="{StaticResource GlassIsland}" ClipToBounds="True">
                 <!-- Scrollable sidebar: at the minimum window height (or at high display scaling) the fixed
                      sections are taller than the sidebar, which squeezed the * row to nothing and clipped
                      Port Status / Settings out of view (#241). The MinHeight below keeps the pinned-to-bottom
@@ -700,29 +707,29 @@
             <Grid x:Name="PageArea" Grid.Column="2">
 
                 <!-- Immersive PS5-inspired console: real launcher icons, open canvas and one play action. -->
-                <Grid x:Name="ExternalLibraryView" Visibility="Collapsed" Margin="10,12,30,12" ClipToBounds="True"
+                <Grid x:Name="ExternalLibraryView" Visibility="Collapsed" ClipToBounds="True"
                       SizeChanged="ExternalLibrary_SizeChanged">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <ScrollViewer x:Name="LaunchGameLibrary" HorizontalScrollBarVisibility="Hidden"
                                   VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly"
-                                  PreviewMouseWheel="ExternalLibrary_PreviewMouseWheel" Margin="0,0,0,10">
+                                  PreviewMouseWheel="ExternalLibrary_PreviewMouseWheel" Margin="0,0,0,12">
                         <StackPanel x:Name="LaunchGameCardList" Orientation="Horizontal" Margin="2,4,6,6" KeyboardNavigation.DirectionalNavigation="Contained"/>
                     </ScrollViewer>
-                    <Grid Grid.Row="2" Margin="4,0,0,12">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <StackPanel x:Name="ExternalLauncherHero" Margin="0,0,0,22" MaxWidth="900" HorizontalAlignment="Left"
+                    <Grid Grid.Row="2" Margin="2,0,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel x:Name="ExternalLauncherHero" Margin="0,0,20,0" HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
                                     RenderTransformOrigin="0,0.5">
                             <StackPanel.RenderTransform><TranslateTransform x:Name="ExternalHeroShift"/></StackPanel.RenderTransform>
                             <TextBlock Text="ReiAyanori Launcher" Foreground="#C6D1E2" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock x:Name="ExternalLauncherHeroTitle" Text="Launch Game" FontFamily="Segoe UI"
-                                       Foreground="#FFFFFF" FontSize="52" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="850"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <Ellipse x:Name="ExternalLauncherStatusDot" Fill="#76E2A9" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                       Foreground="#FFFFFF" FontSize="52" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <DockPanel Margin="0,12,0,0">
+                                <Ellipse DockPanel.Dock="Left" x:Name="ExternalLauncherStatusDot" Fill="#76E2A9" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="ExternalLauncherStatus" FontSize="15" Foreground="#F0F4FF" TextWrapping="Wrap"/>
-                            </StackPanel>
+                            </DockPanel>
                             <TextBlock x:Name="ExternalGameStatus" FontSize="13" Foreground="#C6D1E2" Margin="16,5,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <StackPanel x:Name="ExternalLauncherFooter" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                        <StackPanel x:Name="ExternalLauncherFooter" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Visibility="Collapsed">
                             <Button x:Name="ExternalLaunchButton" Content="Launch Game" Style="{StaticResource ConsoleGlassButton}"
                                     Tag="Primary" Background="#EAF4F8FF" Foreground="#172334" BorderBrush="#FFFFFF" Width="224" Height="54" FontSize="17"
                                     IsEnabled="False" Click="LaunchSelectedExternalGame_Click"/>
@@ -2527,7 +2534,7 @@
                                                        Foreground="{DynamicResource Text.Tertiary}" Margin="12,1,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                                         </Grid>
                                     </DockPanel>
-                                    <Border Grid.Row="1" Style="{StaticResource PanelWell}" Padding="6">
+                                    <Border Grid.Row="1" Style="{StaticResource PanelWell}" Background="Transparent" Padding="6">
                                         <ListBox x:Name="AutoSaveListBox" Style="{StaticResource SaveListStyle}" ItemContainerStyle="{StaticResource SaveListItem}"
                                                  SelectionChanged="AutoSaveListBox_SelectionChanged">
                                             <ListBox.ItemTemplate>
@@ -5426,7 +5433,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Button Tag="{Binding}" Click="OpenRunnerGithub_Click"
-                                                            HorizontalContentAlignment="Stretch" Background="{DynamicResource Surface.Tile}" BorderThickness="0" Padding="16,12" Margin="0,0,0,8" Cursor="Hand">
+                                                            HorizontalContentAlignment="Stretch" Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1" Padding="16,12" Margin="0,0,0,8" Cursor="Hand">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="*"/>
@@ -5471,7 +5478,7 @@
                                         </WrapPanel>
 
                                         <!-- Custom Directories -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5505,7 +5512,7 @@
                                         </Border>
 
                                         <!-- Pipeline Cache Row -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5538,7 +5545,7 @@
                                         </Border>
 
                                         <!-- Vodka Pipeline / Shared Cache Row: %LOCALAPPDATA%\larp\cache (or the folder Vodka was moved to) -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5570,7 +5577,7 @@
                                         </Border>
 
                                         <!-- Vodka Continued Cache Row: %LOCALAPPDATA%\vodka-continued\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5602,7 +5609,7 @@
                                         </Border>
 
                                         <!-- Darner Cache Row -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5635,7 +5642,7 @@
                                         </Border>
 
                                         <!-- Original CNF cache: CNF folder\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5668,7 +5675,7 @@
                                         </Border>
 
                                         <!-- Larpcity (Community) cache: CNF-Larp-Community\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5701,7 +5708,7 @@
                                         </Border>
 
                                         <!-- Larp-AMD cache: CNF-Larp-AMD\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                 CornerRadius="8"
                                                 Padding="12,12"
                                                 Margin="0,0,0,12">
@@ -5743,7 +5750,7 @@
                                         <ItemsControl x:Name="RunnerStorageList">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                                    <Border Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1"
                                                             CornerRadius="8"
                                                             Padding="12,12"
                                                             Margin="0,0,0,8">
