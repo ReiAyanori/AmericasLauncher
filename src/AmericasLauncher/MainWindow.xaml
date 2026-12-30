@@ -197,8 +197,12 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Background="Transparent">
-                            <Border x:Name="Root" Background="Transparent" CornerRadius="7" Margin="32,0,0,0" Padding="12,0" ClipToBounds="True">
-                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                            <Border x:Name="Root" Background="Transparent" CornerRadius="{StaticResource Glass.ControlRadius}" Margin="32,0,0,0" Padding="12,0" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="Selected" Visibility="Collapsed" Margin="-12,0"
+                                            Background="{DynamicResource Glass.Reflection}" IsHitTestVisible="False"/>
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                </Grid>
                             </Border>
                             <Border x:Name="Indicator" Width="3" CornerRadius="1.5" Background="Transparent"
                                     HorizontalAlignment="Left" Margin="21,5,0,5"/>
@@ -209,7 +213,7 @@
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Checked}"/>
+                                <Setter TargetName="Selected" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent.Light}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
@@ -362,15 +366,33 @@
 
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
-            <!-- Custom Dark Title Bar matching the UI -->
             <RowDefinition Height="36"/>
-            <!-- Subtle American Flag Top Accent Line, and under it the warning for a very old version -->
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- CUSTOM DARK TITLE BAR -->
-        <Border Grid.Row="0" Background="{DynamicResource Surface.Sidebar}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="0,0,0,1">
+        <!-- A single ambient plane behind the islands. Its blur never samples or redraws foreground content. -->
+        <Grid Grid.RowSpan="3" ClipToBounds="True" IsHitTestVisible="False" FlowDirection="LeftToRight">
+            <Viewbox Stretch="Fill">
+                <Canvas Width="960" Height="540">
+                    <Canvas.Effect>
+                        <BlurEffect Radius="72" RenderingBias="Performance"/>
+                    </Canvas.Effect>
+                    <Ellipse Canvas.Left="-84" Canvas.Top="-152" Width="534" Height="364"
+                             Fill="{DynamicResource Glass.AmbientUpper}" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform><RotateTransform Angle="-24"/></Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Ellipse Canvas.Left="480" Canvas.Top="268" Width="585" Height="340"
+                             Fill="{DynamicResource Glass.AmbientLower}" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform><RotateTransform Angle="-31"/></Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Path Canvas.Top="190" Data="M -120,290 C 138,35 225,22 562,160 L 600,260 C 308,130 201,92 -120,380 Z"
+                          Fill="{DynamicResource Glass.AmbientEdge}"/>
+                </Canvas>
+            </Viewbox>
+        </Grid>
+
+        <Border Grid.Row="0" Background="Transparent">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="240"/>
@@ -379,7 +401,6 @@
                 </Grid.ColumnDefinitions>
                 <!-- Title centred on the whole window, then the current page in grey -->
                 <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Image Source="/assets/logo.png" FlowDirection="LeftToRight" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
                     <TextBlock x:Name="TitleBarText"
                                Text="ReiAyanori Launcher"
                                FontSize="{StaticResource Type.Body}"
@@ -437,7 +458,6 @@
         </Border>
 
         <StackPanel Grid.Row="1">
-            <Border Height="3" Background="{DynamicResource Surface.TopStripe}"/>
             <!-- Shown when this launcher is far behind the newest release (MainWindow.Outdated.cs). It cannot be closed. -->
             <Border x:Name="OutdatedBanner" Visibility="Collapsed" Background="{DynamicResource Status.DangerSurface}"
                     BorderBrush="{DynamicResource Status.Danger}" BorderThickness="0,0,0,1" Padding="20,12"
@@ -457,14 +477,15 @@
             </Border>
         </StackPanel>
 
-        <Grid x:Name="MainArea" Grid.Row="2">
+        <Grid x:Name="MainArea" Grid.Row="2" Margin="{StaticResource Glass.Gutter}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <!-- A single cinematic canvas behind the launch page and floating sidebar. -->
-            <Grid x:Name="ConsoleBackdrop" Grid.ColumnSpan="2" Visibility="Collapsed" ClipToBounds="True" IsHitTestVisible="False" Background="#111522">
+            <Grid x:Name="ConsoleBackdrop" Grid.ColumnSpan="3" Visibility="Collapsed" ClipToBounds="True" IsHitTestVisible="False" Background="#111522">
                 <Grid x:Name="ConsoleBackdropA">
                     <Image x:Name="ConsoleWallpaperA" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <Border x:Name="ConsoleTintA" Opacity="0.28"/>
@@ -495,19 +516,9 @@
                 </Border>
             </Grid>
 
-            <!-- Sidebar backdrop: the sidebar surface with soft, shifting colour glows (sunset pink and violet,
-                 built in MainWindow.Sidebar.cs) that hug the edges. The Canvas has no size of its own, so the glows never widen the column. -->
-            <Grid x:Name="SidebarBackdrop" Grid.Column="0" Background="{DynamicResource Surface.Sidebar}" ClipToBounds="True" IsHitTestVisible="False">
-                <Canvas x:Name="SidebarGlowCanvas"/>
-            </Grid>
-
-            <!-- LEFT SIDEBAR -->
-            <Border x:Name="SidebarPanel" Grid.Column="0" Width="256"
-                    Background="Transparent"
-                    BorderBrush="{DynamicResource Border.Subtle}"
-                    BorderThickness="0,0,1,0"
-                    Padding="0"
-                    ClipToBounds="True">
+            <Border Grid.Column="0" Style="{StaticResource GlassElevation}"/>
+            <Border x:Name="SidebarPanel" Grid.Column="0" Width="232"
+                    Style="{StaticResource GlassNavigation}" ClipToBounds="True">
                 <!-- Scrollable sidebar: at the minimum window height (or at high display scaling) the fixed
                      sections are taller than the sidebar, which squeezed the * row to nothing and clipped
                      Port Status / Settings out of view (#241). The MinHeight below keeps the pinned-to-bottom
@@ -515,7 +526,7 @@
                      Padding lives inside the ScrollViewer so focus rings (Margin="-2") are never clipped by
                      ScrollContentPresenter and the scrollbar stays outside the tiles. -->
                 <ScrollViewer x:Name="SidebarScrollViewer" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Border Padding="10,16"
+                    <Border Padding="10,14"
                             MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
                     <Grid x:Name="SidebarContent">
                     <Grid.RowDefinitions>
@@ -529,17 +540,17 @@
                     <!-- Header: one quiet row. The logo, the name with the version under it, and the menu button.
                          Collapsed, only the menu button stays. -->
                     <Grid x:Name="SidebarBrand" Grid.Row="0" MinHeight="36">
-                        <Grid x:Name="SidebarBrandLeft" Margin="9,0,38,0" VerticalAlignment="Center" ClipToBounds="True">
+                        <Grid x:Name="SidebarBrandLeft" Margin="7,0,34,0" VerticalAlignment="Center" ClipToBounds="True">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Image x:Name="SidebarLogo" Source="/assets/logo.png" FlowDirection="LeftToRight" Width="28" Height="28"
                                    Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
-                            <StackPanel x:Name="SidebarBrandText" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <StackPanel x:Name="SidebarBrandText" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="ReiAyanori Launcher"
                                            FontFamily="{DynamicResource Font.Display}"
-                                           FontSize="15"
+                                           FontSize="{StaticResource Type.BodyStrong}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Text.Heading}"
                                            TextTrimming="CharacterEllipsis"/>
@@ -660,11 +671,10 @@
             </Border>
 
             <!-- Contextual configuration overlay. It never changes the saved configuration itself. -->
-            <Grid x:Name="ExternalConfigurationOverlay" Grid.ColumnSpan="2" Panel.ZIndex="50" Visibility="Collapsed"
+            <Grid x:Name="ExternalConfigurationOverlay" Grid.ColumnSpan="3" Panel.ZIndex="50" Visibility="Collapsed"
                   PreviewKeyDown="ExternalConfiguration_PreviewKeyDown">
                 <Border Background="#AA080B15" MouseLeftButtonDown="ExternalConfiguration_BackdropClick"/>
-                <Border x:Name="ExternalConfigurationPanel" Background="#F0212531" BorderBrush="#55FFFFFF" BorderThickness="1"
-                        CornerRadius="20" Padding="26" MaxWidth="720" Margin="28,18" HorizontalAlignment="Stretch"
+                <Border x:Name="ExternalConfigurationPanel" Style="{StaticResource GlassDialog}" Padding="26" MaxWidth="720" Margin="28,18" HorizontalAlignment="Stretch"
                         VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -687,8 +697,7 @@
                 </Border>
             </Grid>
 
-            <!-- RIGHT CONTENT AREA -->
-            <Grid x:Name="PageArea" Grid.Column="1" Margin="24,20,0,20">
+            <Grid x:Name="PageArea" Grid.Column="2">
 
                 <!-- Immersive PS5-inspired console: real launcher icons, open canvas and one play action. -->
                 <Grid x:Name="ExternalLibraryView" Visibility="Collapsed" Margin="10,12,30,12" ClipToBounds="True"
@@ -725,22 +734,22 @@
                 </Grid>
 
                 <!-- The two libraries alternate on the left. UpdateRunnerView binds the shared actions and console to the visible card on the right. -->
-                <Grid x:Name="RunnerView" Visibility="Collapsed" Margin="0,0,24,0">
+                <Grid x:Name="RunnerView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="272"/>
-                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="238"/>
+                        <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border x:Name="RunnerRail" Grid.RowSpan="2" Margin="-10,-8" CornerRadius="16" IsHitTestVisible="False"/>
-                    <controls:RunnerUpdates x:Name="OtherRunnersUpdates" Grid.Row="1" Button.Click="CheckOtherRunnerUpdates_Click"/>
+                    <Border x:Name="RunnerRail" Grid.RowSpan="2" Style="{StaticResource GlassNavigation}" IsHitTestVisible="False"/>
+                    <controls:RunnerUpdates x:Name="OtherRunnersUpdates" Margin="8,0,8,8" Grid.Row="1" Button.Click="CheckOtherRunnerUpdates_Click"/>
 
                     <!-- Runner library -->
-                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="OtherRunnersLibrary" Margin="8,8,8,0" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ListBox x:Name="OtherRunnersBox"
                                  Style="{StaticResource RunnerListStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -1000,7 +1009,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Key-art panel: name, state, actions -->
-                        <Border x:Name="LaunchBanner" Grid.Row="0" CornerRadius="16" MinHeight="{StaticResource Banner.Height}">
+                        <Border x:Name="LaunchBanner" Grid.Row="0" Style="{StaticResource GlassIsland}" MinHeight="{StaticResource Banner.Height}">
                             <Border.Background>
                                 <ImageBrush x:Name="LaunchBannerArt" Stretch="UniformToFill"/>
                             </Border.Background>
@@ -1662,7 +1671,7 @@
                         <ScrollViewer x:Name="CnfSummary" Visibility="Collapsed" Style="{StaticResource OverlayScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <!-- Key-art panel: the same size for every version -->
-                            <Border x:Name="CnfBanner" CornerRadius="16" MinHeight="{StaticResource Banner.Height}">
+                            <Border x:Name="CnfBanner" Style="{StaticResource GlassIsland}" MinHeight="{StaticResource Banner.Height}">
                                 <Border.Background>
                                     <ImageBrush x:Name="CnfBannerArt" Stretch="UniformToFill"/>
                                 </Border.Background>
@@ -1856,10 +1865,7 @@
                         </ScrollViewer>
 
                         <!-- Console: a terminal panel; progress runs along its top edge, the input is a prompt line under a divider -->
-                        <Border Grid.Row="1"
-                                Margin="0,12,0,0"
-                                Background="{DynamicResource Surface.Console}"
-                                CornerRadius="12">
+                        <Border Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource GlassConsole}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -1889,82 +1895,75 @@
                     </Grid>
                 </Grid>
 
-                <!-- VIEW: HOME
-                     Category-standard launcher home: one key-art banner carrying Quick Play and the single
-                     primary action, then a header row over three borderless cards, then a quiet footer line. -->
-                <!-- Home is one screen: the banner and play time take the height that is left, so nothing has to be scrolled to.
-                     The scroller only matters when the window is smaller than the minimum heights. -->
+                <!-- Home preserves Quick Play state and actions under the selected game's artwork. -->
                 <ScrollViewer x:Name="HomeView" Visibility="Collapsed" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto"
-                              Margin="8,8,14,4" Padding="0,0,18,0">
-                    <Grid Height="{Binding ViewportHeight, ElementName=HomeView}" MinHeight="460">
+                              Padding="0,0,6,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2.2*"/>
+                            <ColumnDefinition Width="2.55*"/>
                             <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="*" MinWidth="240" MaxWidth="340"/>
+                            <ColumnDefinition Width="*" MinWidth="220" MaxWidth="326"/>
                         </Grid.ColumnDefinitions>
+                        <TextBlock Grid.ColumnSpan="3" Text="Home" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
 
-                        <Grid Grid.Column="0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" MinHeight="170"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <!-- Banner: the game's own splash (from the Game Folder), centred; a scrim rising from the bottom carries the Quick Play strip -->
-                            <Border x:Name="HomeBanner" CornerRadius="16" Background="{DynamicResource Surface.Card}">
-                                <Grid>
-                                    <!-- xbs_splash.png, cut from its centre, once Quick Play is set up; else assets\background.jpg (MainWindow.Setup.cs) -->
-                                    <Rectangle x:Name="QuickPlayImage" FlowDirection="LeftToRight" RadiusX="16" RadiusY="16" Stretch="Fill" Visibility="Collapsed"
-                                               IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    <Border CornerRadius="16" Background="{DynamicResource Surface.BannerEdges}">
+                        <StackPanel Grid.Row="1">
+                            <Grid>
+                                <Border Style="{StaticResource GlassElevation}"/>
+                                <Border x:Name="HomeBanner" Style="{StaticResource GlassIsland}">
                                     <Grid>
-                                    <!-- Behind the text on the left: a short banner puts it against the bright sky -->
-                                    <Border CornerRadius="16" IsHitTestVisible="False" Background="{DynamicResource Surface.HeroScrimLeft}"/>
-                                    <Border CornerRadius="16" Background="{DynamicResource Surface.HeroScrimBottom}">
-                                        <Grid Margin="24,16,20,20">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="*"/>
-                                            </Grid.RowDefinitions>
-
-                                            <!-- The selected runner's name (set by code); hidden, since the Quick Play line already names the runner -->
-                                            <TextBlock x:Name="QuickPlayRunnerName" Grid.Row="0" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,64,0"
-                                                       FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Title}" FontWeight="Bold"
-                                                       Foreground="{DynamicResource Accent.Light}" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.7" Color="Black"/></TextBlock.Effect>
-                                            </TextBlock>
-                                            <!-- Top-right control: Quick Play settings -->
-                                            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Button x:Name="OneClickGearButton" Style="{StaticResource GlassIconButton}"
-                                                        ToolTip="Quick Play settings" AutomationProperties.Name="Quick Play settings" Click="OneClickGear_Click">
-                                                    <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
-                                                </Button>
-                                            </StackPanel>
-
-                                            <!-- Bottom: game and runner, the actions under them; Play (or Start setup: only one shows) comes last -->
-                                            <StackPanel Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Bottom">
-                                                <TextBlock Text="Quick Play" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.TitleLarge}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
-                                                <TextBlock x:Name="OneClickInfoText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.BodyMuted}"
-                                                           TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                                <TextBlock x:Name="QuickPlayImageHint" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid MinHeight="308">
+                                            <Rectangle x:Name="QuickPlayImage" FlowDirection="LeftToRight" RadiusX="15" RadiusY="15"
+                                                       Stretch="Fill" Visibility="Collapsed" IsHitTestVisible="False"
+                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <Border CornerRadius="15" Background="{DynamicResource Surface.HeroScrimLeft}" IsHitTestVisible="False"/>
+                                            <Border CornerRadius="15" Background="{DynamicResource Surface.HeroScrimBottom}" IsHitTestVisible="False"/>
+                                            <Button x:Name="OneClickGearButton" Style="{StaticResource GlassIconButton}" HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top" Margin="16" ToolTip="Quick Play settings"
+                                                    AutomationProperties.Name="Quick Play settings" Click="OneClickGear_Click">
+                                                <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
+                                            </Button>
+                                            <StackPanel VerticalAlignment="Bottom" Margin="24,60,24,20">
+                                                <TextBlock Text="Quick Play" FontFamily="{DynamicResource Font.Display}" FontSize="38"
+                                                           FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
+                                                <TextBlock x:Name="QuickPlayRunnerName" Visibility="Collapsed"/>
+                                                <TextBlock x:Name="QuickPlayImageHint" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Body}"
                                                            TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
-                                                <TextBlock x:Name="OneClickStatusText" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.BodyMuted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                <WrapPanel Margin="0,12,0,0">
-                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource BannerButton}" Content="Check Update" Padding="16,10" Margin="0,0,8,0" Click="OneClickCheck_Click"/>
-                                                                                                <Button x:Name="OneClickBuildButton" Style="{StaticResource BannerButton}" Content="Build" Padding="16,10" Margin="0,0,12,0" Click="OneClickBuild_Click"/>
-                                                                                                <Border x:Name="OneClickLock">
-                                                                                                <Button x:Name="OneClickPlayButton" Style="{StaticResource PlayButton}" FontSize="{StaticResource Type.Subtitle}"
-                                                                                                        Padding="28,10" MinWidth="140" Click="OneClickPlay_Click">
-                                                                                                    <StackPanel Orientation="Horizontal">
-                                                                                                        <TextBlock Text="&#xE768;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                                                                                        <TextBlock Text="Play" VerticalAlignment="Center"/>
-                                                                                                    </StackPanel>
-                                                                                                </Button>
-                                                                                                </Border>
-                                                                                                <Button x:Name="OneClickSetupButton" Style="{StaticResource PatriotRedButton}" Content="Start setup" FontSize="{StaticResource Type.Subtitle}"
-                                                                                                        Padding="28,10" MinWidth="140" Click="OneClickNewSetup_Click"/>
-                                                </WrapPanel>
                                             </StackPanel>
-
+                                        </Grid>
+                                        <Grid Grid.Row="1" Margin="20,12,16,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="1.25*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock x:Name="OneClickInfoText" FontSize="{StaticResource Type.BodyStrong}" Foreground="{DynamicResource Text.Heading}"
+                                                           TextWrapping="Wrap"/>
+                                                <TextBlock x:Name="OneClickStatusText" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}"
+                                                           TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+                                            </StackPanel>
+                                            <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                <Border x:Name="OneClickLock" Margin="0,3,8,3">
+                                                    <Button x:Name="OneClickPlayButton" Style="{StaticResource PlayButton}" FontSize="{StaticResource Type.Subtitle}"
+                                                            Padding="24,10" MinWidth="128" Click="OneClickPlay_Click">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE768;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                            <TextBlock Text="Play" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Border>
+                                                <Button x:Name="OneClickSetupButton" Style="{StaticResource PatriotRedButton}" Content="Start setup" FontSize="{StaticResource Type.Subtitle}"
+                                                        Padding="24,10" MinWidth="128" Margin="0,3,8,3" Click="OneClickNewSetup_Click"/>
+                                                <Button x:Name="OneClickCheckButton" Style="{StaticResource GlassButton}" Content="Check Update" Padding="14,8" Margin="0,3,8,3" Click="OneClickCheck_Click"/>
+                                                <Button x:Name="OneClickBuildButton" Style="{StaticResource GlassButton}" Content="Build" Padding="14,8" Margin="0,3,0,3" Click="OneClickBuild_Click"/>
+                                            </WrapPanel>
                                             <Popup x:Name="OneClickPlayMenu" PlacementTarget="{Binding ElementName=OneClickPlayButton}" Placement="Bottom"
                                                    VerticalOffset="6" StaysOpen="False" AllowsTransparency="True">
                                                 <Border Style="{StaticResource MenuSurface}" Margin="0">
@@ -1988,17 +1987,14 @@
                                                 </Border>
                                             </Popup>
                                         </Grid>
-                                    </Border>
                                     </Grid>
-                                    </Border>
-                                </Grid>
-                            </Border>
-
+                                </Border>
+                            </Grid>
                             <!-- One row per graphics card; the runners are chips in recommended order -->
-                            <StackPanel Grid.Row="1" Margin="0,16,0,0">
-                                <TextBlock Style="{StaticResource HomeSectionLabel}" Margin="0,0,0,8" Text="Recommended Runners for now"/>
-                                <Border Style="{StaticResource HomeTile}" Padding="16,14,8,6">
+                            <StackPanel>
+                                <Border Style="{StaticResource HomeTile}" Padding="20,16,12,10" Margin="0,16,0,0">
                                     <StackPanel>
+                                        <TextBlock Style="{StaticResource HomeSectionLabel}" Margin="0,0,0,12" Text="Recommended Runners for now"/>
                                         <Grid Margin="0,0,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="80"/>
@@ -2040,18 +2036,10 @@
                                         </Grid>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Margin="0,10,0,0"
-                                           Text="Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free."
-                                           FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
                             </StackPanel>
-                        </Grid>
+                        </StackPanel>
 
-                        <Grid Grid.Column="2">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" MinHeight="150"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
+                        <StackPanel Grid.Row="1" Grid.Column="2">
                             <!-- Play time: how long each runner has run, most first (MainWindow.PlayTime.cs) -->
                             <Border Style="{StaticResource HomeTile}" Padding="16,14">
                                 <DockPanel>
@@ -2063,7 +2051,7 @@
                                     <Button x:Name="MeasurePerformanceButton" Content="Measure performance"
                                             Style="{StaticResource SecondaryButton}" DockPanel.Dock="Bottom" HorizontalAlignment="Left"
                                             Margin="0,12,0,0" Padding="16,8" Click="MeasurePerformance_Click"/>
-                                    <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="210">
                                         <StackPanel>
                                             <TextBlock x:Name="PlayTimeEmptyText" Margin="0,10,0,0" TextWrapping="Wrap"
                                                        FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.BodyMuted}"
@@ -2075,7 +2063,7 @@
                             </Border>
 
                             <!-- Roadmap: one icon per item -->
-                            <Border Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource HomeTile}" Padding="16,14">
+                            <Border Margin="0,16,0,0" Style="{StaticResource HomeTile}" Padding="16,14">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource HomeSectionLabel}" Margin="0,0,0,10" Text="Planned / Future Updates"/>
                                     <Grid>
@@ -2116,11 +2104,11 @@
                                             </Grid>
                                 </StackPanel>
                             </Border>
-                        </Grid>
+                        </StackPanel>
                     </Grid>
                 </ScrollViewer>
 
-<!-- Darner settings and actions. Its console is on Other Runners. -->
+                <!-- Darner settings and actions. Its console is on Other Runners. -->
                 <Grid x:Name="DarnerView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
@@ -2129,7 +2117,7 @@
                     <ScrollViewer Grid.Row="0" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                                 <!-- Key-art panel, as on CNF (one runner, so no list beside it): state, name, what Install does, then the actions -->
-                                <Border x:Name="DarnerBanner" CornerRadius="16" MinHeight="300">
+                                <Border x:Name="DarnerBanner" Style="{StaticResource GlassIsland}" MinHeight="300">
                                     <Border.Background>
                                         <ImageBrush x:Name="DarnerBannerArt" Stretch="UniformToFill"/>
                                     </Border.Background>
@@ -2439,7 +2427,7 @@
                 <!-- RELEASE NOTES: a version timeline on the left, the chosen release on the right.
                      The notes are still the release-notes/*.md files; LoadReleaseNotes only reads them into
                      areas (the "CNF:" before each line), links, bold and code, and draws them. -->
-                <Grid x:Name="ReleaseNotesView" Visibility="Collapsed" Margin="0,0,24,0">
+                <Grid x:Name="ReleaseNotesView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -2470,7 +2458,7 @@
                                      ItemContainerStyle="{StaticResource ReleaseVersionItem}"/>
                         </Grid>
                         <!-- Reading pane: the selected release -->
-                        <Border Grid.Column="2" Background="{DynamicResource Surface.Card}" CornerRadius="14" ClipToBounds="True">
+                        <Border Grid.Column="2" Style="{StaticResource GlassIsland}" ClipToBounds="True">
                             <ScrollViewer x:Name="ReleaseReader" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="ReleaseReaderContent" Margin="44,40,44,40" MaxWidth="840" HorizontalAlignment="Stretch"/>
                             </ScrollViewer>
@@ -2479,22 +2467,24 @@
                 </Grid>
 
                 <!-- VIEW 2: PORT STATUS -->
-                <ScrollViewer x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="PortStatusView" Visibility="Collapsed" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <Grid Margin="0,0,0,20">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Port Status" Style="{StaticResource PageTitle}"/>
-                                <TextBlock x:Name="PortUpdatedText" Text="Loading..." FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="PortUpdatedText" Text="Loading..." AutomationProperties.LiveSetting="Polite" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,6,0,0"/>
                             </StackPanel>
                             <Button Grid.Column="1" x:Name="PortRefreshButton" Style="{StaticResource CompactSecondaryButton}" Content="Refresh" Click="PortRefresh_Click"/>
                         </Grid>
-                        <controls:PortRaceChart x:Name="PortRaceChart"/>
+                        <Border Style="{StaticResource GlassIsland}" Padding="12">
+                            <controls:PortRaceChart x:Name="PortRaceChart"/>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <!-- Three tabs instead of one long page: the backups, the saves to install, the folders -->
                     <Grid Margin="0,0,0,4">
                         <Grid.RowDefinitions>
@@ -2505,11 +2495,11 @@
                             <TextBlock Text="Save" Style="{StaticResource PageTitle}"/>
                             <TextBlock Text="Back up your progress, install saves and open the save folders." Style="{StaticResource PageNote}" Margin="0,4,0,0"/>
                             <Border Style="{StaticResource PageTabBar}">
-                                <StackPanel Orientation="Horizontal">
+                                <WrapPanel>
                                     <RadioButton x:Name="SaveBackupsTab" GroupName="SaveTabs" Style="{StaticResource PageTab}" Content="Backups" IsChecked="True" Checked="SaveTab_Checked"/>
                                     <RadioButton x:Name="SaveLibraryTab" GroupName="SaveTabs" Style="{StaticResource PageTab}" Content="Library" Checked="SaveTab_Checked"/>
                                     <RadioButton x:Name="SaveFoldersTab" GroupName="SaveTabs" Style="{StaticResource PageTab}" Content="Folders" Checked="SaveTab_Checked"/>
-                                </StackPanel>
+                                </WrapPanel>
                             </Border>
                         </StackPanel>
 
@@ -2833,7 +2823,7 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" VerticalScrollBarVisibility="Disabled">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -2849,13 +2839,13 @@
                                 </StackPanel>
                             </DockPanel>
                             <Border Style="{StaticResource PageTabBar}">
-                                <StackPanel Orientation="Horizontal">
+                                <WrapPanel>
                                     <RadioButton x:Name="ModsInstallerTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Mods" IsChecked="True" Checked="ModsTab_Checked"/>
                                     <RadioButton x:Name="ModsFoldersTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Folders" Checked="ModsTab_Checked"/>
                                     <!-- Always there so players see what VI:MP offers; it opens once VI:MP is installed for a runner (MainWindow.Vimp.cs) -->
                                     <RadioButton x:Name="ModsServersTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Servers for VI:MP" IsEnabled="False"
                                                  ToolTipService.ShowOnDisabled="True" ToolTip="Install VI:MP from the Mods tab to see its servers and join them." Checked="ModsTab_Checked"/>
-                                </StackPanel>
+                                </WrapPanel>
                             </Border>
                         </StackPanel>
                         <Grid x:Name="ModsLibrary" Grid.Row="1" Margin="0,0,18,4">
@@ -5087,8 +5077,8 @@
                     </Grid>
                 </ScrollViewer>
 
-                <!-- VIEW 3: SETTINGS -->
-                <Grid x:Name="SettingsView" Visibility="Collapsed" Margin="8,8,14,4">
+                <!-- Settings categories share an island beside the option panels. -->
+                <Grid x:Name="SettingsView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -5100,13 +5090,15 @@
                         <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource GlassNavigation}" VerticalAlignment="Top" Padding="7">
                     <StackPanel x:Name="SettingsRail">
                         <RadioButton x:Name="SettingsUpdatesRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE895;" Content="Launcher settings" IsChecked="True" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsStorageRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xEDA2;" Content="Storage &amp; Cache" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsSteamRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE768;" Content="Steam" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsGeneralRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE713;" Content="General" Checked="SettingsRail_Checked"/>
                     </StackPanel>
-                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                    </Border>
+                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                     <Grid Margin="0,0,0,16" MaxWidth="980" HorizontalAlignment="Stretch">
                         <StackPanel>
                             <StackPanel x:Name="SettingsUpdatesPanel">
@@ -6175,8 +6167,8 @@
 
         <!-- While a game runs and the player is elsewhere in the launcher: what is running, and why Play is locked -->
         <Border x:Name="NowPlayingBar" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="95" VerticalAlignment="Bottom" Height="68"
-                Background="{DynamicResource Surface.CardAlt}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="0,1,0,0">
-            <DockPanel Margin="20,0">
+                Style="{StaticResource GlassRaised}" Margin="18,0,18,12">
+            <DockPanel Margin="18,0">
                 <Button x:Name="NowPlayingStopButton" DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Content="Stop game" Height="38" MinWidth="120" Click="SessionStop_Click"/>
                 <Button x:Name="SessionReturnButton" DockPanel.Dock="Right" Style="{StaticResource PatriotBlueButton}" Content="Open game screen" Height="38" Padding="20,0" Margin="0,0,10,0" Click="SessionReturn_Click"/>
                 <Border x:Name="NowPlayingArt" DockPanel.Dock="Left" Width="76" Height="44" CornerRadius="8" Margin="0,0,14,0" FlowDirection="LeftToRight"/>
@@ -6192,15 +6184,15 @@
 
         <!-- Shown while Auto Update downloads a new version at startup -->
         <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99"
-                Background="{DynamicResource Surface.Toast}" BorderBrush="{DynamicResource Border.Toast}" BorderThickness="1" CornerRadius="12" Padding="16,12"
+                Style="{StaticResource GlassDialog}" Padding="16,12"
                 Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
             <TextBlock x:Name="AutoUpdateBannerText" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap"/>
         </Border>
 
         <!-- Shown while a folder is dragged over the window -->
         <Border x:Name="DropOverlay" Grid.RowSpan="3" Visibility="Collapsed" Panel.ZIndex="120" IsHitTestVisible="False"
-                Background="{DynamicResource Surface.Glass}" BorderBrush="{DynamicResource Accent.Light}" BorderThickness="2" CornerRadius="12">
-            <Border Background="{DynamicResource Surface.Toast}" CornerRadius="16" Padding="32,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                Background="{DynamicResource Glass.Scrim}" BorderBrush="{DynamicResource Accent.Light}" BorderThickness="2" CornerRadius="12">
+            <Border Style="{StaticResource GlassDialog}" Padding="32,24" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="&#xE8B7;" FontFamily="{DynamicResource Font.Icon}" FontSize="32" Foreground="{DynamicResource Accent.Light}" HorizontalAlignment="Center"/>
                     <TextBlock Text="Drop a runner folder to use it" FontSize="{StaticResource Type.Subtitle}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,12,0,0" HorizontalAlignment="Center"/>

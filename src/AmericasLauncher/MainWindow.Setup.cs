@@ -72,8 +72,10 @@ public partial class MainWindow
         var win = new Window
         {
             Title = title, Owner = this, Width = width, Height = height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Themed("Surface.Dialog"), Foreground = Themed("Text.Heading"), ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
+            ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize, UseLayoutRounding = true
         };
+        win.SetResourceReference(BackgroundProperty, "Glass.Popover");
+        win.SetResourceReference(ForegroundProperty, "Text.Heading");
         ThemeService.ApplyWindowTheme(win);
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
         return win;

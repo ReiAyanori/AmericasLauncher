@@ -39,18 +39,14 @@ public partial class MainWindow
         if (_consoleChromeActive == enabled) return;
         _consoleChromeActive = enabled;
         ConsoleBackdrop.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
-        SidebarBackdrop.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         NavPlayHeader.Visibility = NavLibraryHeader.Visibility = NavMoreHeader.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         if (enabled)
         {
             SidebarPanel.Background = ConsoleBrush("#73202A3B");
             SidebarPanel.BorderBrush = ConsoleBrush("#35FFFFFF");
-            SidebarPanel.BorderThickness = new Thickness(1);
-            SidebarPanel.CornerRadius = new CornerRadius(18);
-            SidebarPanel.Margin = new Thickness(12, 14, 0, 14);
             foreach (var pair in new Dictionary<string,string> {
                 ["Text.Heading"]="#FFFFFF", ["Text.Primary"]="#F6F8FF", ["Text.Secondary"]="#D4DFED",
-                ["Text.Body"]="#E5EBF5", ["Text.Tertiary"]="#BAC7DB", ["Nav.Checked"]="#38FFFFFF",
+                ["Text.Body"]="#E5EBF5", ["Text.Tertiary"]="#BAC7DB", ["Glass.Reflection"]="#38FFFFFF", ["Glass.Edge"]="#45FFFFFF",
                 ["Nav.Hover"]="#20FFFFFF", ["Border.Divider"]="#00FFFFFF", ["Border.Subtle"]="#24FFFFFF",
                 ["Accent.Light"]="#EBF3FF", ["Focus.Brush"]="#FFFFFF", ["Surface.Input"]="#30203249"
             })
@@ -59,7 +55,6 @@ public partial class MainWindow
                 else _consoleSidebarAdded.Add(pair.Key);
                 SidebarPanel.Resources[pair.Key] = ConsoleBrush(pair.Value);
             }
-            _glowTimer?.Stop();
             if (_consoleWallpaper == null)
             {
                 try
@@ -80,15 +75,11 @@ public partial class MainWindow
         else
         {
             CloseExternalConfiguration(restoreFocus:false);
-            SidebarPanel.Background = Brushes.Transparent;
-            SidebarPanel.SetResourceReference(Border.BorderBrushProperty, "Border.Subtle");
-            SidebarPanel.BorderThickness = new Thickness(0,0,1,0);
-            SidebarPanel.CornerRadius = new CornerRadius(0);
-            SidebarPanel.Margin = new Thickness(0);
+            SidebarPanel.ClearValue(Border.BackgroundProperty);
+            SidebarPanel.ClearValue(Border.BorderBrushProperty);
             foreach (var key in _consoleSidebarAdded) SidebarPanel.Resources.Remove(key);
             foreach (var pair in _consoleSidebarPrevious) SidebarPanel.Resources[pair.Key] = pair.Value;
             _consoleSidebarAdded.Clear(); _consoleSidebarPrevious.Clear();
-            if (IsActive) _glowTimer?.Start();
         }
     }
 

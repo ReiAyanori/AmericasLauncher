@@ -109,6 +109,46 @@
         </Setter>
     </Style>
 
+    <!-- Glass materials. The canvas is blurred once behind the foreground; these brushes tint it at three depths. -->
+    <CornerRadius x:Key="Glass.Radius">16</CornerRadius>
+    <CornerRadius x:Key="Glass.ControlRadius">9</CornerRadius>
+    <Thickness x:Key="Glass.Gutter">18</Thickness>
+    <Duration x:Key="Glass.Motion">0:0:0.16</Duration>
+
+    <Style x:Key="GlassIsland" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Glass.Island}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.Radius}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+    <Style x:Key="GlassNavigation" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
+        <Setter Property="Background" Value="{DynamicResource Glass.Navigation}"/>
+    </Style>
+    <Style x:Key="GlassRaised" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
+        <Setter Property="Background" Value="{DynamicResource Glass.Raised}"/>
+    </Style>
+    <Style x:Key="GlassDialog" TargetType="Border" BasedOn="{StaticResource GlassRaised}">
+        <Setter Property="Background" Value="{DynamicResource Glass.Popover}"/>
+    </Style>
+    <Style x:Key="GlassConsole" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
+        <Setter Property="Background" Value="{DynamicResource Surface.Console}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Border.Console}"/>
+    </Style>
+
+    <!-- Only the silhouette casts a shadow. Text and scrolling content stay out of the effect. -->
+    <Style x:Key="GlassElevation" TargetType="Border">
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.Radius}"/>
+        <Setter Property="Background" Value="{DynamicResource Glass.Scrim}"/>
+        <Setter Property="Margin" Value="3,3,3,1"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="26" ShadowDepth="7" Direction="270" Opacity="0.27" RenderingBias="Performance"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ============================== Typography ============================== -->
 
     <Style TargetType="{x:Type TextBlock}">
@@ -376,11 +416,7 @@
     </Style>
 
     <!-- Pop-up menus (Install, gear, export) look like the select-box lists: same panel, same rows, text on the left -->
-    <Style x:Key="MenuSurface" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.CardAlt}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Border.Subtle}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
+    <Style x:Key="MenuSurface" TargetType="Border" BasedOn="{StaticResource GlassDialog}">
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -967,16 +1003,20 @@
     </DataTemplate>
     <local:TooltipTemplateSelector x:Key="TooltipTemplateSelector" TextTemplate="{StaticResource TooltipTextTemplate}"/>
 
+    <Style TargetType="{x:Type ContextMenu}">
+        <Setter Property="Background" Value="{DynamicResource Glass.Popover}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="Padding" Value="4"/>
+    </Style>
+
     <Style TargetType="{x:Type ToolTip}">
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolTip}">
-                    <Border Background="{DynamicResource Surface.Elevated}"
-                            BorderBrush="{DynamicResource Border.Strong}"
-                            BorderThickness="1"
-                            CornerRadius="8"
+                    <Border Style="{StaticResource GlassDialog}"
                             Padding="12,8"
                             MaxWidth="420">
                         <ContentPresenter ContentTemplateSelector="{StaticResource TooltipTemplateSelector}"/>
@@ -1152,7 +1192,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Height" Value="35"/>
+        <Setter Property="Height" Value="36"/>
         <Setter Property="Margin" Value="0,1.5"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -1162,12 +1202,14 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Root"
                             Background="Transparent"
-                            CornerRadius="8"
+                            CornerRadius="{StaticResource Glass.ControlRadius}"
                             BorderThickness="1"
                             BorderBrush="Transparent"
                             Padding="12,0,0,0"
                             ClipToBounds="True">
                         <Grid>
+                            <Border x:Name="Selected" Visibility="Collapsed" Margin="-12,0,0,0"
+                                    Background="{DynamicResource Glass.Reflection}" IsHitTestVisible="False"/>
                             <ContentPresenter x:Name="NavContent" VerticalAlignment="Center"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                             <!-- Active bar at the item's leading edge (mirrors for right-to-left) -->
@@ -1187,8 +1229,8 @@
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Checked}"/>
-                            <Setter TargetName="Root" Property="BorderBrush" Value="Transparent"/>
+                            <Setter TargetName="Selected" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
                             <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent.Light}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>
@@ -1197,6 +1239,7 @@
                         </Trigger>
                         <Trigger Property="Tag" Value="Rail">
                             <Setter TargetName="Root" Property="Padding" Value="0"/>
+                            <Setter TargetName="Selected" Property="Margin" Value="0"/>
                             <Setter TargetName="NavContent" Property="HorizontalAlignment" Value="Center"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -1756,11 +1799,11 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Surface.Hover}"/>
+                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Nav.Hover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Surface.Selected}"/>
-                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource Border.InputHover}"/>
+                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Glass.Reflection}"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
                             <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
                             
                         </Trigger>
@@ -1869,8 +1912,8 @@
     </Style>
 
     <Style x:Key="GlassButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{DynamicResource Surface.Glass}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Border.Glass}"/>
+        <Setter Property="Background" Value="{DynamicResource Glass.Raised}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
         <Setter Property="Padding" Value="18,10"/>
     </Style>
@@ -1887,18 +1930,14 @@
          segments, then quiet external links ("GitHub ↗"). Labels stay the code-set strings; the converter only
          drops a leading text glyph and turns a trailing ▾ into a chevron. Icons come from Tag (Font.Icon glyphs). -->
     <controls:ActionLabelConverter x:Key="ActionLabelConverter"/>
-    <Style x:Key="ActionDock" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.Dock}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Border.Dock}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="ActionDock" TargetType="Border" BasedOn="{StaticResource GlassRaised}">
         <Setter Property="Padding" Value="4"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="ActionDockCard" TargetType="Border" BasedOn="{StaticResource ActionDock}">
-        <Setter Property="Background" Value="{DynamicResource Surface.DockCard}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Border.Subtle}"/>
+        <Setter Property="Background" Value="{DynamicResource Glass.Navigation}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
     </Style>
     <Style x:Key="DockButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
@@ -2087,9 +2126,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="HomeTile" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.CardGlass}"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="HomeTile" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
         <Setter Property="Padding" Value="20"/>
     </Style>
     <Style x:Key="HomeSectionLabel" TargetType="TextBlock">
@@ -2118,10 +2155,7 @@
         <Setter Property="Margin" Value="0,6,0,24"/>
     </Style>
     <!-- Borderless, one surface step above the ground (The Surface Step Rule) -->
-    <Style x:Key="SubPageCard" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.Card}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="SubPageCard" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
         <Setter Property="Padding" Value="20"/>
         <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
@@ -2139,9 +2173,7 @@
         <Setter Property="Margin" Value="0,4,0,16"/>
     </Style>
     <!-- The pinned play bar at the bottom of every sub-page -->
-    <Style x:Key="SubPagePlayBar" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.Card}"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="SubPagePlayBar" TargetType="Border" BasedOn="{StaticResource GlassRaised}">
         <Setter Property="Padding" Value="20,14"/>
         <Setter Property="Margin" Value="0,12,0,0"/>
     </Style>
@@ -2182,10 +2214,7 @@
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style x:Key="SubPageConsole" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface.Console}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="12"/>
+    <Style x:Key="SubPageConsole" TargetType="Border" BasedOn="{StaticResource GlassConsole}">
         <Setter Property="Padding" Value="4"/>
         <Setter Property="Margin" Value="0"/>
     </Style>
@@ -2214,11 +2243,11 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Surface.Hover}"/>
+                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Nav.Hover}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="Selected">
-                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Surface.Selected}"/>
-                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource Border.InputHover}"/>
+                            <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource Glass.Reflection}"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource Glass.Edge}"/>
                             <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -2460,18 +2489,18 @@
     <!-- Settings: one grouped list of collapsible sections, a hairline under each -->
     <!-- One runner's folder on Save and Mods: every row the same size, with or without a folder -->
     <Style x:Key="FolderListRow" TargetType="Border">
-        <Setter Property="Padding" Value="18,18,16,18"/>
-        <Setter Property="MinHeight" Value="98"/>
+        <Setter Property="Padding" Value="16,10,14,10"/>
+        <Setter Property="MinHeight" Value="72"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Divider}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
     </Style>
     <Style x:Key="SettingsGroupRow" TargetType="Border">
-        <Setter Property="Padding" Value="20,16"/>
+        <Setter Property="Padding" Value="20,12"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Divider}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
     </Style>
     <Style x:Key="SettingsSection" TargetType="Border">
-        <Setter Property="Padding" Value="20,16"/>
+        <Setter Property="Padding" Value="20,12"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Divider}"/>
         <Setter Property="BorderThickness" Value="0,1,0,0"/>
     </Style>
@@ -2698,31 +2727,33 @@
         </Setter>
     </Style>
     <!-- The tabs at the top right of a page (Save, Mods) -->
-    <Style x:Key="PageTabBar" TargetType="Border">
-        <Setter Property="BorderBrush" Value="{DynamicResource Border.Divider}"/>
-        <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="Margin" Value="0,14,0,20"/>
+    <Style x:Key="PageTabBar" TargetType="Border" BasedOn="{StaticResource GlassNavigation}">
+        <Setter Property="Margin" Value="0,14,0,16"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
     <Style x:Key="PageTab" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
         <Setter Property="FontSize" Value="{StaticResource Type.BodyStrong}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Margin" Value="0,0,28,0"/>
+        <Setter Property="Margin" Value="0,0,3,0"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource ModernFocusVisual}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Grid Background="Transparent">
-                        <ContentPresenter Margin="0,8,0,12" HorizontalAlignment="Center"/>
-                        <Border x:Name="Line" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Background="Transparent"/>
+                    <Border x:Name="Face" Background="Transparent" CornerRadius="{StaticResource Glass.ControlRadius}">
+                    <Grid>
+                        <ContentPresenter Margin="14,8" HorizontalAlignment="Center"/>
                     </Grid>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Nav.Hover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Line" Property="Background" Value="{DynamicResource Accent.Light}"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Glass.Reflection}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
                         </Trigger>
                         <!-- A tab that is not available yet (Servers for VI:MP before VI:MP is installed): shown, dimmed -->
@@ -2799,16 +2830,16 @@
                     <Border x:Name="Face" Background="Transparent" CornerRadius="10" Padding="12,10">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{TemplateBinding Tag}" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" FontSize="15" Width="28" VerticalAlignment="Center"/>
-                            <ContentPresenter VerticalAlignment="Center"/>
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Surface.Card}"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Nav.Hover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Surface.Elevated}"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Glass.Reflection}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

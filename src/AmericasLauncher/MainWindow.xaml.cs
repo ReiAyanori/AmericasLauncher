@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Navigation;
 using System.Windows.Threading;
 using AmericasLauncher.Controls;
@@ -70,7 +71,6 @@ public partial class MainWindow : Window
             _configService.Save(_config);
         }
         ApplySidebarState(animate: false);
-        Loaded += (_, _) => StartSidebarGlow();
         _configService.SaveFailed += ConfigSaveFailed;
         StoragePaths = new(_config);
         _runnerRegistry = new RunnerRegistry(profiles);
@@ -1297,6 +1297,24 @@ public partial class MainWindow : Window
         if (LaunchGameNavButton.IsChecked == true) RescanExternalLaunchersOnOpen();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (IsLoaded && SystemParameters.ClientAreaAnimation)
+        {
+            var fade = new DoubleAnimation(0.86, 1, (Duration)FindResource("Glass.Motion"))
+            {
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = new CubicEase
+                {
+                    EasingMode = EasingMode.EaseOut
+                }
+            };
+            PageArea.BeginAnimation(OpacityProperty, fade);
+            if (sender is RadioButton nav && nav.Template?.FindName("Selected", nav) is Border selection)
+            {
+                var highlight = fade.Clone();
+                highlight.From = 0;
+                selection.BeginAnimation(OpacityProperty, highlight);
+            }
+        }
         if (Localizer.Translating) Localizer.ApplyAll();
 
         if (PortStatusNavButton.IsChecked == true && !_portLoadedOnce)

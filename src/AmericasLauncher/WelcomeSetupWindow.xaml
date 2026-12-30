@@ -8,7 +8,7 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Surface.Dialog}"
+        Background="{DynamicResource Glass.Popover}"
         Foreground="{DynamicResource Text.Body}"
         FontFamily="{DynamicResource Font.Ui}"
         TextOptions.TextFormattingMode="Ideal"
@@ -35,7 +35,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
-            <Setter Property="Background" Value="{DynamicResource Surface.Elevated}"/>
+            <Setter Property="Background" Value="{DynamicResource Glass.Raised}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Border.Strong}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -104,7 +104,7 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,10,0,0"/>
         </Style>
-        <Style x:Key="Welcome.Card" TargetType="Border">
+        <Style x:Key="Welcome.Card" TargetType="Border" BasedOn="{StaticResource GlassIsland}">
             <Setter Property="Background" Value="{DynamicResource Surface.Card}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Border.Card}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -121,7 +121,7 @@
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1">
+    <Border Style="{StaticResource GlassDialog}">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="360"/>
@@ -129,7 +129,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Left rail: the art, the logo and the three steps. It also drags the window, which has no title bar. -->
-            <Grid Background="#0B0B10" ClipToBounds="True" MouseLeftButtonDown="Rail_MouseDown">
+            <Grid Margin="12" Background="{DynamicResource Surface.CoverBanner}" ClipToBounds="True" MouseLeftButtonDown="Rail_MouseDown">
                 <Image Source="/assets/background.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" FlowDirection="LeftToRight"/>
                 <Rectangle Fill="{StaticResource Welcome.RailScrim}"/>
                 <StackPanel Margin="32,36,32,0" VerticalAlignment="Top">

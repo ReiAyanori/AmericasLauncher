@@ -11,9 +11,9 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         UseLayoutRounding="True"
-        Background="{DynamicResource Surface.Window}"
+        Background="{DynamicResource Glass.Popover}"
         Foreground="{DynamicResource Text.Primary}"
-        FontFamily="Segoe UI"
+        FontFamily="{DynamicResource Font.Ui}"
         KeyDown="Window_KeyDown">
 
     <Window.Resources>
@@ -80,20 +80,17 @@
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1">
+    <Border Style="{StaticResource GlassDialog}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="3"/>
+                <RowDefinition Height="0"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Flag accent, as under the launcher's title bar -->
-            <Border Grid.Row="0" Background="{DynamicResource Surface.TopStripe}"/>
-
             <!-- Title bar (drag to move) -->
-            <Border Grid.Row="1" Background="{DynamicResource Surface.Sidebar}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="0,0,0,1" MouseLeftButtonDown="Title_MouseLeftButtonDown">
+            <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1" MouseLeftButtonDown="Title_MouseLeftButtonDown">
                 <Grid Margin="20,12,12,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -111,7 +108,7 @@
                 <ItemsControl x:Name="KeyRows" Margin="20,14,20,6">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,0,6">
+                            <Border BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1" Padding="10,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>

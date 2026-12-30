@@ -35,12 +35,12 @@ internal static class PersianMessageBox
             ResizeMode = ResizeMode.NoResize,
             ShowInTaskbar = false,
             FlowDirection = FlowDirection.RightToLeft,
-            Background = ThemeBrushes.Get("Surface.Dialog"),
             Foreground = ThemeBrushes.Get("Text.Primary"),
             FontFamily = new FontFamily("Segoe UI")
         };
 
-        var content = new StackPanel { Margin = new Thickness(22) };
+        dialog.SetResourceReference(Control.BackgroundProperty, "Glass.Popover");
+        var content = new StackPanel();
         var (label, color) = icon switch
         {
             MessageBoxImage.Error => (Label("خطا", "خطأ"), "Status.Danger"),
@@ -125,7 +125,12 @@ internal static class PersianMessageBox
                 break;
         }
         content.Children.Add(bar);
-        dialog.Content = content;
+        dialog.Content = new Border
+        {
+            Style = (Style)dialog.FindResource("GlassDialog"),
+            Padding = new Thickness(22),
+            Child = content
+        };
         ThemeService.ApplyWindowTheme(dialog);
         dialog.ShowDialog();
         return result;
