@@ -3,10 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel Margin="2,14,2,4">
-        <DockPanel Margin="8,0,8,7">
-            <TextBlock Text="Actions" Style="{DynamicResource NavCategoryLabel}"/>
-            <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="10,1,0,0" VerticalAlignment="Center"/>
-        </DockPanel>
+        <TextBlock Text="Actions" Style="{DynamicResource NavCategoryLabel}" Margin="10,0,8,7"/>
         <Button x:Name="CheckButton" Style="{DynamicResource SidebarActionStyle}" Content="Check for all updates"
                 ToolTip="Checks installed runners in this list">
             <Button.ContentTemplate>

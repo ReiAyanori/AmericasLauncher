@@ -4,16 +4,15 @@ using System.Windows.Data;
 using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Shapes;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Collapsible sidebar: the full menu (240 px) or an icon rail (68 px). Only the look changes; every
+// Collapsible sidebar: the full menu (232 px) or an icon rail (68 px). Only the look changes; every
 // nav item, handler and page stays the same. The choice is saved in AppConfig.SidebarCollapsed.
 public partial class MainWindow
 {
-    private const double SidebarExpandedWidth = 256;
+    private const double SidebarExpandedWidth = 232;
     private const double SidebarCollapsedWidth = 68;
     private int _sidebarAnimGeneration;
 
@@ -85,92 +84,6 @@ public partial class MainWindow
         LaunchSubItems.BeginAnimation(HeightProperty, height);
         LaunchSubItems.BeginAnimation(OpacityProperty,
             new DoubleAnimation(fold ? 1 : 0, fold ? 0 : 1, duration) { EasingFunction = ease });
-    }
-
-    // Ambient glows: four soft, stretched blobs (two pink, two violet) that hug the sidebar's edges.
-    // Each one wanders a short way at a time and keeps changing its own stretch and angle, so the
-    // shapes stay irregular and never settle into circles. Low alpha, long eases, 30 fps.
-    private readonly Random _glowRandom = new();
-    private System.Windows.Threading.DispatcherTimer? _glowTimer;
-    private readonly List<(Ellipse Blob, bool LeftEdge)> _glows = new();
-
-    private void StartSidebarGlow()
-    {
-        if (_glows.Count > 0) return;
-        AddGlow(0xFF, 0x4F, 0xA3, 420, 260, leftEdge: true, yFraction: 0.18);
-        AddGlow(0x7C, 0x5C, 0xFF, 460, 300, leftEdge: false, yFraction: 0.45);
-        AddGlow(0xFF, 0x4F, 0xA3, 380, 240, leftEdge: false, yFraction: 0.85);
-        AddGlow(0x7C, 0x5C, 0xFF, 400, 280, leftEdge: true, yFraction: 0.68);
-
-        if (!SystemParameters.ClientAreaAnimation) return; // still shapes, no motion
-        _glowTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
-        _glowTimer.Tick += (_, _) => { foreach (var g in _glows) if (_glowRandom.NextDouble() < 0.6) Wander(g.Blob, g.LeftEdge); };
-        _glowTimer.Start();
-        foreach (var g in _glows) Wander(g.Blob, g.LeftEdge);
-        // Drift only while the launcher is in front. A moving glow keeps the graphics card drawing, also behind a
-        // running game; the shapes finish their last move and then rest.
-        Deactivated += (_, _) => _glowTimer.Stop();
-        Activated += (_, _) => _glowTimer.Start();
-    }
-
-    private void AddGlow(byte r, byte g, byte b, double w, double h, bool leftEdge, double yFraction)
-    {
-        var c = System.Windows.Media.Color.FromRgb(r, g, b);
-        System.Windows.Media.Color A(byte a) => System.Windows.Media.Color.FromArgb(a, c.R, c.G, c.B);
-        var brush = new System.Windows.Media.RadialGradientBrush
-        {
-            GradientOrigin = new Point(0.4 + _glowRandom.NextDouble() * 0.2, 0.4 + _glowRandom.NextDouble() * 0.2),
-            GradientStops =
-            {
-                new System.Windows.Media.GradientStop(A(0x24), 0),
-                new System.Windows.Media.GradientStop(A(0x10), 0.45),
-                new System.Windows.Media.GradientStop(A(0x00), 1)
-            }
-        };
-        var blob = new Ellipse { Width = w, Height = h, Fill = brush, RenderTransformOrigin = new Point(0.5, 0.5) };
-        var group = new System.Windows.Media.TransformGroup();
-        group.Children.Add(new System.Windows.Media.ScaleTransform(1, 1));
-        group.Children.Add(new System.Windows.Media.RotateTransform(_glowRandom.Next(0, 360)));
-        group.Children.Add(new System.Windows.Media.TranslateTransform(EdgeX(w, leftEdge), 900 * yFraction - h / 2));
-        blob.RenderTransform = group;
-        SidebarGlowCanvas.Children.Add(blob);
-        _glows.Add((blob, leftEdge));
-    }
-
-    // The blob's centre sits just inside or just past its edge, so only its soft half shows.
-    private double EdgeX(double w, bool leftEdge)
-    {
-        double panel = Math.Max(SidebarPanel.ActualWidth, 68);
-        double centre = leftEdge ? -40 + _glowRandom.NextDouble() * 70 : panel - 30 + _glowRandom.NextDouble() * 70;
-        return centre - w / 2;
-    }
-
-    private void Wander(Ellipse blob, bool leftEdge)
-    {
-        if (blob.RenderTransform is not System.Windows.Media.TransformGroup group) return;
-        var scale = (System.Windows.Media.ScaleTransform)group.Children[0];
-        var rotate = (System.Windows.Media.RotateTransform)group.Children[1];
-        var move = (System.Windows.Media.TranslateTransform)group.Children[2];
-
-        double h = Math.Max(SidebarPanel.ActualHeight, 400);
-        // A short step up or down, kept on the sidebar; the edge side never changes.
-        double y = Math.Clamp(move.Y + (_glowRandom.NextDouble() - 0.5) * h * 0.35, -blob.Height * 0.4, h - blob.Height * 0.6);
-        var span = TimeSpan.FromSeconds(10 + _glowRandom.NextDouble() * 8);
-
-        Animate(move, System.Windows.Media.TranslateTransform.XProperty, EdgeX(blob.Width, leftEdge), span);
-        Animate(move, System.Windows.Media.TranslateTransform.YProperty, y, span);
-        // Stretch one way, squeeze the other: the shape keeps changing as it drifts.
-        double sx = 0.75 + _glowRandom.NextDouble() * 0.7;
-        Animate(scale, System.Windows.Media.ScaleTransform.ScaleXProperty, sx, span);
-        Animate(scale, System.Windows.Media.ScaleTransform.ScaleYProperty, 1.6 - sx * 0.6 + _glowRandom.NextDouble() * 0.2, span);
-        Animate(rotate, System.Windows.Media.RotateTransform.AngleProperty, rotate.Angle + (_glowRandom.NextDouble() - 0.5) * 70, span);
-    }
-
-    private static void Animate(System.Windows.Media.Animation.IAnimatable target, DependencyProperty property, double to, TimeSpan span)
-    {
-        var anim = new DoubleAnimation(to, span) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
-        Timeline.SetDesiredFrameRate(anim, 30);
-        target.BeginAnimation(property, anim);
     }
 
     private void ApplySidebarState(bool animate)

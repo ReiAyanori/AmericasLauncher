@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 
 namespace AmericasLauncher.Services;
 
@@ -128,15 +127,15 @@ internal static class ThemedMessageBox
             Margin = new Thickness(24),   // room for the shadow
             MinWidth = 380, MaxWidth = 560,
             Padding = new Thickness(24, 22, 24, 20),
-            CornerRadius = new CornerRadius(14),
-            Background = ThemeBrushes.Get("Surface.Dialog"),
-            BorderBrush = ThemeBrushes.Get("Border.Subtle"),
-            BorderThickness = new Thickness(1),
-            Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Direction = 270, Opacity = 0.5, Color = Colors.Black },
+            Style = (Style)dialog.FindResource("GlassDialog"),
             Child = stack
         };
         card.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) dialog.DragMove(); };
-        dialog.Content = card;
+        var layout = new Grid();
+        var shadow = new Border { Style = (Style)dialog.FindResource("GlassElevation"), Margin = card.Margin };
+        layout.Children.Add(shadow);
+        layout.Children.Add(card);
+        dialog.Content = layout;
         ThemeService.ApplyWindowTheme(dialog);
         dialog.ShowDialog();
         return result;

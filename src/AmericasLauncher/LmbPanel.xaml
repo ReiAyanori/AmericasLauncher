@@ -13,7 +13,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Key-art banner: the picture is added in code (MainWindow.AddKeyArt) -->
-                <Border x:Name="Banner" Grid.Row="0" CornerRadius="16" MinHeight="{StaticResource Banner.Height}" Background="{DynamicResource Surface.Card}">
+                <Border x:Name="Banner" Grid.Row="0" Style="{StaticResource GlassIsland}" MinHeight="{StaticResource Banner.Height}">
                     <Border CornerRadius="16" Background="{DynamicResource Surface.BannerContent}">
                         <Grid Margin="20,12,16,12">
                             <Grid.RowDefinitions>

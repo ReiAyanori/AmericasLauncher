@@ -3,39 +3,67 @@
 
     <!-- ============================== Colour tokens (Light) ============================== -->
 
-    <!-- Surfaces (Fluent / Mica-like layering, soft cool off-white canvas + crisp white cards) -->
-    <LinearGradientBrush x:Key="Surface.Window" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#F3F4F8" Offset="0"/>
-        <GradientStop Color="#F3F4F8" Offset="1"/>
+    <!-- Glass depth, reflective tint and common lighting -->
+    <LinearGradientBrush x:Key="Glass.Island" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#EBF8FAFF" Offset="0"/>
+        <GradientStop Color="#CDECF3FC" Offset="1"/>
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Surface.Sidebar" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#ECEEF4" Offset="0"/>
-        <GradientStop Color="#ECEEF4" Offset="1"/>
+    <LinearGradientBrush x:Key="Glass.Navigation" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#F0F9FBFF" Offset="0"/>
+        <GradientStop Color="#CEE5EDFA" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Surface.Card" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.CardAlt" Color="#F8F9FC"/>
-    <SolidColorBrush x:Key="Surface.Elevated" Color="#E9ECF3"/>
-    <SolidColorBrush x:Key="Surface.Inset" Color="#E6E9F0"/>
-    <SolidColorBrush x:Key="Surface.Input" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.InputAlt" Color="#F6F7FA"/>
-    <SolidColorBrush x:Key="Surface.Log" Color="#F6F7FA"/>
-    <SolidColorBrush x:Key="Surface.Hover" Color="#E2E6EF"/>
-    <SolidColorBrush x:Key="Surface.Selected" Color="#D6DCE8"/>
-    <SolidColorBrush x:Key="Surface.Pressed" Color="#CBD2E0"/>
+    <LinearGradientBrush x:Key="Glass.Raised" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#FFFBFCFF" Offset="0"/>
+        <GradientStop Color="#F0E6EFFA" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.Edge" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#FFFEFFFF" Offset="0"/>
+        <GradientStop Color="#5797AECD" Offset="0.5"/>
+        <GradientStop Color="#76A9B8CC" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.Reflection" StartPoint="0,0" EndPoint="1,0.5">
+        <GradientStop Color="#CFFFFFFF" Offset="0"/>
+        <GradientStop Color="#675B9BB5" Offset="0.5"/>
+        <GradientStop Color="#3098B4E9" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.Popover" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#FFF9FBFF" Offset="0"/>
+        <GradientStop Color="#FFF0F5FC" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.Scrim" Color="#A449597B"/>
+    <SolidColorBrush x:Key="Glass.AmbientUpper" Color="#767E9DFF"/>
+    <SolidColorBrush x:Key="Glass.AmbientLower" Color="#5F82CBBF"/>
+    <SolidColorBrush x:Key="Glass.AmbientEdge" Color="#4BB191D2"/>
+
+    <!-- Canvas and utility surfaces -->
+    <LinearGradientBrush x:Key="Surface.Window" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#E7EDF9" Offset="0"/>
+        <GradientStop Color="#E4ECF4" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Surface.Card" Color="#F3F7FE"/>
+    <SolidColorBrush x:Key="Surface.CardAlt" Color="#EAF1FB"/>
+    <SolidColorBrush x:Key="Surface.Elevated" Color="#DFEAF7"/>
+    <SolidColorBrush x:Key="Surface.Inset" Color="#E0E9F5"/>
+    <SolidColorBrush x:Key="Surface.Input" Color="#FAFCFF"/>
+    <SolidColorBrush x:Key="Surface.InputAlt" Color="#F7FAFF"/>
+    <SolidColorBrush x:Key="Surface.Log" Color="#EDF3FA"/>
+    <SolidColorBrush x:Key="Surface.Hover" Color="#DFEBF8"/>
+    <SolidColorBrush x:Key="Surface.Selected" Color="#D1E5F4"/>
+    <SolidColorBrush x:Key="Surface.Pressed" Color="#CFDDEF"/>
 
     <!-- Borders -->
-    <SolidColorBrush x:Key="Border.Subtle" Color="#DFE3EC"/>
-    <SolidColorBrush x:Key="Border.Strong" Color="#C8CDD8"/>
-    <SolidColorBrush x:Key="Border.Input" Color="#C4C9D6"/>
-    <SolidColorBrush x:Key="Border.InputHover" Color="#9EA6B8"/>
+    <SolidColorBrush x:Key="Border.Subtle" Color="#658597B2"/>
+    <SolidColorBrush x:Key="Border.Strong" Color="#879BB4CD"/>
+    <SolidColorBrush x:Key="Border.Input" Color="#9FB1C8"/>
+    <SolidColorBrush x:Key="Border.InputHover" Color="#6D88A6"/>
     <SolidColorBrush x:Key="Border.Selected" Color="#0067C0"/>
 
     <!-- Text -->
-    <SolidColorBrush x:Key="Text.Primary" Color="#14151A"/>
-    <SolidColorBrush x:Key="Text.Secondary" Color="#4B505E"/>
-    <SolidColorBrush x:Key="Text.Tertiary" Color="#636878"/>
+    <SolidColorBrush x:Key="Text.Primary" Color="#182741"/>
+    <SolidColorBrush x:Key="Text.Secondary" Color="#405673"/>
+    <SolidColorBrush x:Key="Text.Tertiary" Color="#4F6380"/>
     <SolidColorBrush x:Key="Text.OnAccent" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Text.Link" Color="#0067C0"/>
+    <SolidColorBrush x:Key="Text.Link" Color="#075E68"/>
 
     <!-- Accents -->
     <SolidColorBrush x:Key="Accent.Blue" Color="#0067C0"/>
@@ -46,84 +74,78 @@
         <GradientStop Color="#0078D4" Offset="0"/>
         <GradientStop Color="#0067C0" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Accent.Light" Color="#0067C0"/>
-    <LinearGradientBrush x:Key="Accent.ProgressFill" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#26BBFF" Offset="0"/>
-        <GradientStop Color="#0067C0" Offset="1"/>
+    <SolidColorBrush x:Key="Accent.Light" Color="#08616B"/>
+    <LinearGradientBrush x:Key="Accent.ProgressFill" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#16767B" Offset="0"/>
+        <GradientStop Color="#1D5E93" Offset="1"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="Accent.Red" Color="#C42B1C"/>
     <SolidColorBrush x:Key="Accent.RedHover" Color="#D4382A"/>
     <SolidColorBrush x:Key="Accent.RedPressed" Color="#A02216"/>
     <!-- Home banner scrim: light frosted veil rising from the bottom edge under Quick Play -->
     <LinearGradientBrush x:Key="Surface.HeroScrimBottom" StartPoint="0,1" EndPoint="0,0">
-        <GradientStop Color="#F5FFFFFF" Offset="0"/>
-        <GradientStop Color="#CCFFFFFF" Offset="0.3"/>
-        <GradientStop Color="#00FFFFFF" Offset="0.62"/>
+        <GradientStop Color="#F5F2F6FF" Offset="0"/>
+        <GradientStop Color="#CCF2F6FF" Offset="0.3"/>
+        <GradientStop Color="#00F2F6FF" Offset="0.62"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Surface.HeroScrimLeft" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#E6FFFFFF" Offset="0"/>
-        <GradientStop Color="#99FFFFFF" Offset="0.55"/>
-        <GradientStop Color="#00FFFFFF" Offset="0.9"/>
+        <GradientStop Color="#E6F2F6FF" Offset="0"/>
+        <GradientStop Color="#99F2F6FF" Offset="0.55"/>
+        <GradientStop Color="#00F2F6FF" Offset="0.9"/>
     </LinearGradientBrush>
     <!-- Banner edges -->
     <LinearGradientBrush x:Key="Surface.BannerEdges" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#FFFFFFFF" Offset="0"/>
-        <GradientStop Color="#00FFFFFF" Offset="0.1"/>
-        <GradientStop Color="#00FFFFFF" Offset="0.9"/>
-        <GradientStop Color="#FFFFFFFF" Offset="1"/>
+        <GradientStop Color="#F2F6FFFF" Offset="0"/>
+        <GradientStop Color="#00F2F6FF" Offset="0.1"/>
+        <GradientStop Color="#00F2F6FF" Offset="0.9"/>
+        <GradientStop Color="#F2F6FFFF" Offset="1"/>
     </LinearGradientBrush>
     <!-- Launch and CNF banners: soft white wash on the left behind text -->
     <LinearGradientBrush x:Key="Surface.BannerContent" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#F5FFFFFF" Offset="0.000"/>
-        <GradientStop Color="#EBFFFFFF" Offset="0.113"/>
-        <GradientStop Color="#D6FFFFFF" Offset="0.225"/>
-        <GradientStop Color="#B3FFFFFF" Offset="0.338"/>
-        <GradientStop Color="#85FFFFFF" Offset="0.450"/>
-        <GradientStop Color="#57FFFFFF" Offset="0.562"/>
-        <GradientStop Color="#2BFFFFFF" Offset="0.675"/>
-        <GradientStop Color="#0DFFFFFF" Offset="0.787"/>
-        <GradientStop Color="#00FFFFFF" Offset="0.900"/>
+        <GradientStop Color="#F5F2F6FF" Offset="0.000"/>
+        <GradientStop Color="#EBF2F6FF" Offset="0.113"/>
+        <GradientStop Color="#D6F2F6FF" Offset="0.225"/>
+        <GradientStop Color="#B3F2F6FF" Offset="0.338"/>
+        <GradientStop Color="#85F2F6FF" Offset="0.450"/>
+        <GradientStop Color="#57F2F6FF" Offset="0.562"/>
+        <GradientStop Color="#2BF2F6FF" Offset="0.675"/>
+        <GradientStop Color="#0DF2F6FF" Offset="0.787"/>
+        <GradientStop Color="#00F2F6FF" Offset="0.900"/>
     </LinearGradientBrush>
     <!-- Home banner scrim -->
-    <LinearGradientBrush x:Key="Surface.HeroScrim" StartPoint="0,1" EndPoint="0.9,0.1">
-        <GradientStop Color="#F2FFFFFF" Offset="0"/>
-        <GradientStop Color="#A6FFFFFF" Offset="0.35"/>
-        <GradientStop Color="#00FFFFFF" Offset="1"/>
-    </LinearGradientBrush>
     <LinearGradientBrush x:Key="Surface.SessionScrim" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FAFFFFFF" Offset="0"/>
         <GradientStop Color="#E6FFFFFF" Offset="0.45"/>
         <GradientStop Color="#66FFFFFF" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Surface.CoverRail" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.CoverBanner" Color="#F8F9FC"/>
-    <SolidColorBrush x:Key="Surface.PortraitBadge" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Border.Hero" Color="#00000000"/>
+    <SolidColorBrush x:Key="Surface.CoverRail" Color="#D7E8EFFB"/>
+    <SolidColorBrush x:Key="Surface.CoverBanner" Color="#E8EFFB"/>
+    <SolidColorBrush x:Key="Surface.PortraitBadge" Color="#E5EDF9"/>
     <!-- Glass: frosted light controls sitting over imagery -->
-    <SolidColorBrush x:Key="Surface.Glass" Color="#D9FFFFFF"/>
+    <SolidColorBrush x:Key="Surface.Glass" Color="#DDF3F8FE"/>
     <!-- Action dock -->
-    <SolidColorBrush x:Key="Surface.Dock" Color="#EBF4F5F8"/>
-    <SolidColorBrush x:Key="Surface.DockCard" Color="#EEF0F5"/>
-    <SolidColorBrush x:Key="Border.Dock" Color="#22000000"/>
+    <SolidColorBrush x:Key="Surface.Dock" Color="#EAF0F6FE"/>
+    <SolidColorBrush x:Key="Surface.DockCard" Color="#CAE8F1FB"/>
+    <SolidColorBrush x:Key="Border.Dock" Color="#745F7F9F"/>
     <SolidColorBrush x:Key="Surface.DockHover" Color="#12000000"/>
     <SolidColorBrush x:Key="Surface.DockPressed" Color="#20000000"/>
-    <SolidColorBrush x:Key="Surface.BannerButton" Color="#EBFFFFFF"/>
-    <SolidColorBrush x:Key="Border.Glass" Color="#1A000000"/>
+    <SolidColorBrush x:Key="Surface.BannerButton" Color="#E6EDF5FE"/>
+    <SolidColorBrush x:Key="Border.Glass" Color="#AF93AAC6"/>
     <!-- GPU vendor tags on Home -->
     <SolidColorBrush x:Key="Badge.NvidiaSurface" Color="#E6F4DF"/>
     <SolidColorBrush x:Key="Badge.NvidiaText" Color="#3B6E00"/>
     <SolidColorBrush x:Key="Badge.AmdSurface" Color="#FDE8E8"/>
     <SolidColorBrush x:Key="Badge.AmdText" Color="#C4161D"/>
     <!-- Hero: the single primary action per screen (Play / Launch). White text >= 5.7:1 -->
-    <LinearGradientBrush x:Key="Accent.Hero" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#0067C0" Offset="0"/>
-        <GradientStop Color="#0067C0" Offset="1"/>
+    <LinearGradientBrush x:Key="Accent.Hero" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#146D70" Offset="0"/>
+        <GradientStop Color="#10536D" Offset="1"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="Text.OnHero" Color="#FFFFFF"/>
     <!-- Tonal -->
-    <SolidColorBrush x:Key="Accent.Tonal" Color="#E6E9F0"/>
-    <SolidColorBrush x:Key="Accent.TonalBorder" Color="#D0D5E0"/>
-    <SolidColorBrush x:Key="Accent.TonalText" Color="#14151A"/>
+    <SolidColorBrush x:Key="Accent.Tonal" Color="#BBDFEAF6"/>
+    <SolidColorBrush x:Key="Accent.TonalBorder" Color="#8297AFCB"/>
+    <SolidColorBrush x:Key="Accent.TonalText" Color="#233958"/>
     <SolidColorBrush x:Key="Accent.Gold" Color="#9A6700"/>
 
     <!-- Status palette (>= 4.5:1 on Surface.Card #FFFFFF and Surface.Window #F3F4F8) -->
@@ -142,46 +164,48 @@
     <SolidColorBrush x:Key="Status.Info" Color="{StaticResource Color.Info}"/>
 
     <!-- Interaction -->
-    <SolidColorBrush x:Key="Focus.Brush" Color="#0067C0"/>
+    <SolidColorBrush x:Key="Focus.Brush" Color="#104D79"/>
     <SolidColorBrush x:Key="Button.HoverOverlay" Color="#10000000"/>
     <SolidColorBrush x:Key="Button.PressedOverlay" Color="#1F000000"/>
-    <SolidColorBrush x:Key="Nav.Hover" Color="#E3E6EE"/>
-    <SolidColorBrush x:Key="Nav.Checked" Color="#DCE1EC"/>
+    <SolidColorBrush x:Key="Nav.Hover" Color="#436CA3C4"/>
+    <LinearGradientBrush x:Key="Nav.Checked" StartPoint="0,0" EndPoint="0.8,1">
+        <GradientStop Color="#CFFFFFFF" Offset="0"/>
+        <GradientStop Color="#675B9BB5" Offset="0.5"/>
+        <GradientStop Color="#3098B4E9" Offset="1"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="Item.Hover" Color="#E9ECF3"/>
     <SolidColorBrush x:Key="Item.Selected" Color="#DCE2EE"/>
     <SolidColorBrush x:Key="Scrollbar.Thumb" Color="#C2C7D4"/>
     <SolidColorBrush x:Key="Scrollbar.ThumbHover" Color="#949BAD"/>
     <SolidColorBrush x:Key="Toggle.TrackOff" Color="#B6BCCB"/>
-    <SolidColorBrush x:Key="Selection.Brush" Color="#0067C0"/>
+    <SolidColorBrush x:Key="Selection.Brush" Color="#88CFE8"/>
 
     <!-- ===================== Window palette (MainWindow + dialogs) ===================== -->
 
     <!-- Window text -->
-    <SolidColorBrush x:Key="Text.Heading" Color="#111217"/>
-    <SolidColorBrush x:Key="Text.Body" Color="#24262E"/>
-    <SolidColorBrush x:Key="Text.BodyMuted" Color="#474B57"/>
-    <SolidColorBrush x:Key="Text.Muted" Color="#5C6170"/>
-    <SolidColorBrush x:Key="Text.LinkSoft" Color="#0067C0"/>
+    <SolidColorBrush x:Key="Text.Heading" Color="#172842"/>
+    <SolidColorBrush x:Key="Text.Body" Color="#263853"/>
+    <SolidColorBrush x:Key="Text.BodyMuted" Color="#415875"/>
+    <SolidColorBrush x:Key="Text.Muted" Color="#4C607D"/>
+    <SolidColorBrush x:Key="Text.LinkSoft" Color="#075E68"/>
     <SolidColorBrush x:Key="Text.StatusNeutral" Color="{StaticResource Color.Idle}"/>
     <SolidColorBrush x:Key="Text.StatusIdle" Color="{StaticResource Color.Idle}"/>
     <SolidColorBrush x:Key="Text.StatusNone" Color="{StaticResource Color.Idle}"/>
 
     <!-- Window surfaces -->
-    <SolidColorBrush x:Key="Surface.CardGlass" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.Panel" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.Tile" Color="#F8F9FC"/>
-    <SolidColorBrush x:Key="Surface.InfoBox" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.Field" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.FieldAlt" Color="#F6F7FA"/>
-    <SolidColorBrush x:Key="Surface.Console" Color="#F6F7FA"/>
-    <SolidColorBrush x:Key="Surface.Toast" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Surface.Dialog" Color="#F8F9FC"/>
+    <SolidColorBrush x:Key="Surface.Panel" Color="#F0F5FE"/>
+    <SolidColorBrush x:Key="Surface.Tile" Color="#E7F0FB"/>
+    <SolidColorBrush x:Key="Surface.InfoBox" Color="#EFF5FD"/>
+    <SolidColorBrush x:Key="Surface.Field" Color="#F7FAFF"/>
+    <SolidColorBrush x:Key="Surface.FieldAlt" Color="#EDF3FC"/>
+    <SolidColorBrush x:Key="Surface.Console" Color="#EDF3FA"/>
+    <SolidColorBrush x:Key="Surface.Toast" Color="#F4F8FF"/>
 
     <!-- Window borders -->
-    <SolidColorBrush x:Key="Border.Card" Color="#DFE3EC"/>
+    <SolidColorBrush x:Key="Border.Card" Color="#6C879BBC"/>
     <SolidColorBrush x:Key="Border.InfoBox" Color="#DFE3EC"/>
-    <SolidColorBrush x:Key="Border.Console" Color="#DFE3EC"/>
-    <SolidColorBrush x:Key="Border.Divider" Color="#E4E7F0"/>
+    <SolidColorBrush x:Key="Border.Console" Color="#838BA0BB"/>
+    <SolidColorBrush x:Key="Border.Divider" Color="#3D6F88A9"/>
     <SolidColorBrush x:Key="Border.Toast" Color="#0067C0"/>
 
     <!-- Window accents -->
@@ -225,10 +249,5 @@
     <Color x:Key="Color.StripeRed">#ECEEF4</Color>
     <Color x:Key="Color.StripeWhite">#ECEEF4</Color>
     <Color x:Key="Color.StripeBlue">#ECEEF4</Color>
-    <LinearGradientBrush x:Key="Surface.TopStripe" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#ECEEF4" Offset="0.0"/>
-        <GradientStop Color="#ECEEF4" Offset="0.5"/>
-        <GradientStop Color="#ECEEF4" Offset="1.0"/>
-    </LinearGradientBrush>
     <Color x:Key="Color.Shadow">#000000</Color>
 </ResourceDictionary>
