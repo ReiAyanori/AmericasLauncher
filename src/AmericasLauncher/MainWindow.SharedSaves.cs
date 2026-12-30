@@ -9,6 +9,7 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private static readonly SharedSaves _sharedSaves = new(Path.Combine(Paths.Root, "shared-saves"));
+    private static readonly PortableSlotSync _portableSync = new(Path.Combine(Paths.Root, "portable-slot-sync"));
     private readonly Dictionary<string, IDisposable> _sharedGames = new(StringComparer.OrdinalIgnoreCase);
     private bool _switchingSaves;
 
@@ -20,24 +21,69 @@ public partial class MainWindow
             .Select(s => new SharedSaves.Runner(s.SaveSourceId!, s.Label, s.Saves!)).ToList();
         if (FindSavesFolderIn(Path.Combine(MiniXsService.Dir, "data")) is { } saves)
             runners.Add(new(RunnerIds.MiniXs, BuiltInRunners.MiniXs.Title, saves));
+        foreach (var launcher in _config.ExternalLaunchers)
+            if (ExternalSharedRunner(launcher) is { } external)
+                runners.Add(external);
         return runners;
+    }
+
+    private List<SharedSaves.Runner> PortableCandidates() =>
+        _config.ExternalLaunchers.Select(ExternalSharedRunner).OfType<SharedSaves.Runner>().ToList();
+
+    private bool LegacySharingActive() => _sharedSaves.Read() is { } old && (old.Enabled || old.Busy);
+
+    private Func<string,bool> SharedWriteProtection()
+    {
+        var legacy = _sharedSaves.Protection();
+        return path => legacy(path) || _portableSync.Protects(path);
+    }
+
+    private void ConfirmPortableMembers(PortableSlotSync.State state)
+    {
+        ConfirmExternalLaunchersClosed();
+        if (state.Members.Except(PortableCandidates()).Any())
+            throw new IOException("A native launcher save directory changed. Check the registered runners before synchronizing.");
     }
 
     internal Task<SharedSaves.Status> GetSharedSavesAsync(bool scanPersonal = true)
     {
         Dispatcher.VerifyAccess();
-        var runners = SaveRunners();
-        return Task.Run(() => _sharedSaves.Describe(runners, scanPersonal));
+        if (LegacySharingActive())
+        {
+            var runners = SaveRunners();
+            return Task.Run(() => _sharedSaves.Describe(runners, scanPersonal));
+        }
+        var portable = PortableCandidates();
+        return Task.Run(() => _portableSync.Describe(portable, Paths.Root, scanPersonal));
     }
 
     internal Task SetSharedSavesEnabledAsync(bool enabled, IEnumerable<SharedSaves.Runner>? runners = null,
-        SharedSaves.Runner? startFrom = null)
+        SharedSaves.Runner? startFrom = null, string? central = null, string? legacySource = null)
     {
         Dispatcher.VerifyAccess();
+        if (!LegacySharingActive())
+        {
+            var members = runners?.ToList() ?? _portableSync.DisplayState()?.Members ?? [];
+            void Confirm()
+            {
+                ConfirmExternalLaunchersClosed();
+                if (enabled && members.Except(PortableCandidates()).Any())
+                    throw new IOException("A native launcher save directory changed. Refresh and select it again.");
+            }
+            Confirm();
+            return ChangeSharedSavesAsync(() =>
+            {
+                using var gate = _portableSync.Acquire();
+                if (enabled) _portableSync.EnableLocked(members,startFrom,central,legacySource,() => Dispatcher.Invoke(Confirm));
+                else _portableSync.DisableLocked();
+            });
+        }
+        if (enabled) throw new IOException("Turn off the old junction-based shared saves before enabling portable synchronization.");
         var selected = runners?.ToList() ?? (enabled ? _sharedSaves.Read()?.Previous : null) ?? [];
         var redirected = IsRedirectedSaveTarget(RunnerIds.Vodka);
         void ConfirmSelection()
         {
+            ConfirmExternalLaunchersClosed();
             if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == RunnerIds.Vodka
                 && !ConfirmSaveTarget(RunnerIds.Vodka, r.Folder, redirected)))
                 throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
@@ -100,7 +146,15 @@ public partial class MainWindow
         }
 
         SharedSaves.State? group;
-        try { group = _sharedSaves.Read(); }
+        try
+        {
+            group = _sharedSaves.Read();
+            if (group == null || !group.Enabled && !group.Busy)
+            {
+                RefreshPortableSharedFolder();
+                return;
+            }
+        }
         catch (Exception ex)
         {
             ShowSharedSwitch(null);
@@ -124,6 +178,7 @@ public partial class MainWindow
         SharedSavesFinish.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
         SharedSavesMessage.Text = pending ? Localizer.T("Finish the interrupted move or restore before playing.")
             : group?.Switching == true ? Localizer.T("Turn off sharing to finish restoring the original saves.")
+            : group?.Enabled == true ? Localizer.T("Old junction-based sharing is active. Turn it off before enabling portable slot synchronization.")
             : missing ? Localizer.T("Could not read shared saves. Check the folder and refresh.") + " " + _sharedSaves.DataFolder(group) : "";
         SharedSavesNotice.Visibility = SharedSavesMessage.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         SharedFolderRow.Visibility = group == null ? Visibility.Collapsed : Visibility.Visible;
@@ -136,6 +191,39 @@ public partial class MainWindow
         SharedFolderReset.Visibility = group.Location != null && !group.Busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void RefreshPortableSharedFolder()
+    {
+        var state = _portableSync.DisplayState();
+        bool pending = _portableSync.Pending;
+        ShowSharedSwitch(state?.Enabled == true);
+        SharedSavesToggle.IsEnabled = !pending;
+        SharedSavesToggle.ToolTip = "Synchronize complete SARC save slots between real native save directories.";
+        SharedSavesFinish.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
+        SharedSavesMessage.Text = pending ? Localizer.T("An interrupted portable synchronization needs recovery. Close all native launchers and select Finish.")
+            : state?.Enabled == true ? Localizer.T("Portable synchronization is active. Native settings remain separate; close the launcher after playing to synchronize.")
+            : "";
+        SharedSavesNotice.Visibility = SharedSavesMessage.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        SharedFolderRow.Visibility = state == null ? Visibility.Collapsed : Visibility.Visible;
+        SharedFolderReset.Visibility = Visibility.Collapsed;
+        if (state == null) return;
+        SharedFolderPath.Text = _portableSync.Data(state);
+        SharedFolderView.IsEnabled = SharedFolderOpen.IsEnabled = !pending && Directory.Exists(SharedFolderPath.Text);
+        SharedFolderMove.IsEnabled = state.Enabled || pending;
+        SharedFolderMove.ToolTip = pending ? Localizer.T("Finish interrupted synchronization") : Localizer.T("Synchronize SARC slots now");
+    }
+
+    private async Task SynchronizePortableAsync(PortableSlotSync.State state, bool recovering = false)
+    {
+        ConfirmPortableMembers(state);
+        await ChangeSharedSavesAsync(() =>
+        {
+            using var gate = _portableSync.Acquire();
+            void Confirm() => Dispatcher.Invoke(() => ConfirmPortableMembers(state));
+            if (recovering) _portableSync.FinishLocked(Confirm);
+            else _portableSync.SyncLocked(Confirm);
+        });
+    }
+
     private void SharedFolderOpen_Click(object sender, RoutedEventArgs e) => OpenFolder(SharedFolderPath.Text);
 
     private async void SharedFolderMove_Click(object sender, RoutedEventArgs e)
@@ -146,6 +234,12 @@ public partial class MainWindow
             {
                 LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
                     MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (!LegacySharingActive())
+            {
+                if (_portableSync.DisplayState() is { } portable && (portable.Enabled || _portableSync.Pending))
+                    await SynchronizePortableAsync(portable, _portableSync.Pending);
                 return;
             }
             if (_sharedSaves.Read() is not { } state) return;
@@ -177,6 +271,9 @@ public partial class MainWindow
         if (SaveRestoreBlockedByGameOrBusy() || !_saveBackupGate.Wait(0))
             throw new InvalidOperationException("Close the game and wait for save or folder operations to finish first.");
 
+        try { ConfirmExternalLaunchersClosed(); }
+        catch { _saveBackupGate.Release(); throw; }
+
         _switchingSaves = _saveBackupBusy = true;
         try
         {
@@ -200,6 +297,16 @@ public partial class MainWindow
         try
         {
             if (_switchingSaves) throw new IOException("Wait for the shared saves switch to finish.");
+            var portableState = _portableSync.Read();
+            if (_portableSync.Pending) throw new IOException("Finish interrupted portable synchronization before playing.");
+            if (portableState is { Enabled:true })
+            {
+                var endpoint = defaultRoot == null
+                    ? SaveRunners().FirstOrDefault(r=>r.Id==SaveSourceIds.ForRunner(runnerId))?.Folder
+                    : VodkaDefaultSaves.TitleFolder(defaultRoot,gameExe!) is { } t ? Path.Combine(t,"saves") : null;
+                if (endpoint != null && _portableSync.Protects(endpoint))
+                    throw new IOException("Open the registered native launcher to synchronize this portable saves folder.");
+            }
             var session = defaultRoot == null
                 ? _sharedSaves.BeginPlay(runnerId, name, sourceId => SaveRunners().FirstOrDefault(r => r.Id == sourceId)?.Folder,
                     requireLease: runnerId == RunnerIds.Vodka)

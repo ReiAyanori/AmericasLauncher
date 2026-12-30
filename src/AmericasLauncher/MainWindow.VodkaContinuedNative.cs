@@ -69,6 +69,11 @@ public partial class MainWindow
             var source = _sharedSaves.Protects(saves)
                 ? SaveBackupSources().FirstOrDefault(s => s.Shared != null)
                 : new BackupSource(BuiltInRunners.VodkaContinued.Title, saves, saves, false, SaveSourceId: RunnerIds.VodkaContinued);
+            if (source != null && (source.Saves == null || !Directory.Exists(source.Saves)))
+            {
+                log(source.Label + ": no saves folder found.");
+                return true;   // nothing saved yet
+            }
             var secured = false;
             var line = source == null ? "The shared saves are busy."
                 : await BackupSourceCoreAsync(source, manual: true, secured: () => secured = true);

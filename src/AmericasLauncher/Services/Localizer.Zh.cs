@@ -1370,6 +1370,28 @@ The Mods section will be improved and its mod list expanded. ||| Mods 板块将�
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| 将添加 Vodka、Larp-dilih 和 Gimzzy 运行器。
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| 想在启动器中使用新语言？请通过左下角的问题与请求链接提交您的语言请求。
 Add Custom Runner ||| 添加自定义运行器
+Configuration ||| 配置
+Add a custom runner in Launch Game first. ||| 请先在「启动游戏」中添加自定义运行器。
+Open launcher ||| 打开启动器
+Choose the original launcher folder ||| 选择原启动器所在目录
+Choose launcher EXE ||| 选择启动器 EXE
+Choose the original launcher EXE ||| 选择原启动器 EXE
+Choose game EXE ||| 选择游戏 EXE
+Choose the game EXE to monitor for backups ||| 选择用于检测退出并备份的游戏 EXE
+Choose the game executable that runs while playing. ||| 请选择游玩时实际运行的游戏程序。
+Choose saves folder ||| 选择存档目录
+Choose the saves folder or its data folder ||| 选择存档目录或其 data 目录
+No saves folder was found here. ||| 这里没有找到存档目录。
+Launcher: {0} ||| 启动器：{0}
+Game EXE: {0} ||| 游戏 EXE：{0}
+Saves: {0} ||| 存档：{0}
+Launcher files ||| 启动器文件
+One NAME=value per line. Only applies when opened here. ||| 每行填写一个 NAME=value，只在从这里打开启动器时生效。
+Save environment ||| 保存环境变量
+Environment saved. ||| 已保存环境变量。
+Change resolution and graphics in the original launcher or in the game. ||| 分辨率和画面设置请在原启动器或游戏中修改。
+Not set ||| 未设置
+Not found ||| 未找到
 Add to favourites ||| 添加到收藏
 Remove from favourites ||| 从收藏中移除
 Remove this custom runner? ||| 要移除此自定义运行器吗？
@@ -1672,16 +1694,13 @@ Uninstall this CNF runner from your device. ||| 从你的设备上卸载此 CNF 
 Delete FoxHound's installed files? ||| 删除 FoxHound 的已安装文件？
 The launcher did not download this copy, so it does not delete it. ||| 此副本不是启动器下载的，因此不会删除。
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| 更多样的天气
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| 运行此模组时，Vodka 自带的 Weather fix 设置会被关闭。
 Weather Settings ||| 天气设置
 Opens VarIableWeather.ini in the mods folder. ||| 在模组文件夹中打开 VarIableWeather.ini。
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| 天气以时段出现：先是游戏自带的天气，然后是多云、降雨、雷暴和风暴的多变天气。安装时会询问用于哪个运行器。天气设置用于编辑 VarIableWeather.ini（时段长度、变化程度、飓风）。
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| 在游戏中按 F8 打开 FasterMP 菜单。选择一个服务器一起游戏。
 Host server ||| 托管服务器
 Opens the hosting guide. ||| 打开托管指南。
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人游戏：彼此可见，一起驾驶、战斗和语音聊天。安装时会询问用于哪个运行器。托管服务器说明如何运行服务器。
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
 Theme ||| 主题
@@ -2290,7 +2309,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| 已将 {0} 安装到 {1}。
 Removed from {0}. ||| 已从 {0} 中移除。
 No {0} in {1}. ||| {1} 中没有 {0}。
-Delete FasterMP from {0}? ||| 从 {0} 中删除 FasterMP？
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| 从 {0} 中删除 VarIable Weather Everywhere？其 VarIableWeather.ini 设置也会被删除。
 New Setup: {0} ||| 新配置：{0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| 运行器：{0}。请检查更新，然后运行 Series S 或 Series X。
@@ -2412,6 +2430,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| 游戏扩展
+PC Specific and Fixes ||| PC 专属与修复
 Game folder ||| 游戏文件夹
 Game settings ||| 游戏设置
 Gimzzy ||| gimzzy
@@ -2699,5 +2718,47 @@ Updated: ||| 已更新：
 Could not check or update: ||| 无法检查或更新：
 All installed mods are up to date. ||| 所有已安装的模组都是最新版本。
 Music in the game's radio ||| 游戏电台中的音乐
+AI NPCs (VISE plugin) ||| AI NPC（VISE 插件）
+AI NPCs for GTA VI story mode ||| GTA VI 故事模式 AI NPC
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET 是 VISE 插件，必须先安装 Vise Mod。
+NPC styles in shops ||| 商店中的 NPC 造型
+NPC styles and clothes in shops ||| 商店中的 NPC 造型与服装
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops 是 VISE 插件（0.9.8+），必须先安装 Vise Mod。
+TRAP phone app ||| TRAP 手机应用
+TRAP phone app & street career ||| TRAP 手机应用与街头生涯
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING 是 VISE 插件，必须先安装 Vise Mod。
+More phone app slots ||| 更多手机应用槽位
+64 custom phone app slots ||| 64 个自定义手机应用槽位
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles 是 VISE 插件，必须先安装 Vise Mod。
+Emote wheel (VISE plugin) ||| 表情轮盘（VISE 插件）
+157 emotes, wheel & party mode ||| 157 个表情、轮盘与派对模式
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes 是 VISE 插件，必须先安装最新版 Vise Mod。
+Classic (3.x) | Native ||| 经典版 (3.x) | 原生版
+Suspect is not installed. Click Install first. ||| 尚未安装 Suspect，请先点击安装。
+Use Suspect Classic (3.x) ||| 使用 Suspect Classic (3.x)
+Use Suspect Native ||| 使用 Suspect Native
+Launcher path ||| 启动器路径
+Choose the folder containing your launchers ||| 选择存放各个启动器的文件夹
+Found {0} launchers. Added {1}; completed {2} missing game paths. {3} ambiguous folders require manual selection. ||| 找到 {0} 个启动器。新增 {1} 个，补全 {2} 个游戏路径。有 {3} 个目录无法自动确认，请手动选择。
+Quit ReiAyanori Launcher? ||| 退出 ReiAyanori Launcher？
+Welcome to ReiAyanori Launcher ||| 欢迎使用 ReiAyanori Launcher
+ReiAyanori Launcher ||| ReiAyanori Launcher
+ReiAyanori Launcher crashed ||| ReiAyanori Launcher 意外退出
+Show your ReiAyanori Launcher status on Discord while the launcher is open. ||| 启动器打开时，在 Discord 上显示 ReiAyanori Launcher 状态。
+Steam shows this name for the ReiAyanori Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam 中 ReiAyanori Launcher 快捷方式的名称。修改后重新添加启动器。
+Portable shared saves ||| 便携共享存档
+Portable synchronization is active. Native settings remain separate; close the launcher after playing to synchronize. ||| 便携共享存档已启用，原生设置保持独立；游玩后关闭启动器即可同步。
+Old junction-based sharing is active. Turn it off before enabling portable slot synchronization. ||| 旧版目录链接共享仍在启用，请先关闭，再启用便携槽位同步。
+Choose an empty shared saves directory ||| 选择空的共享存档目录
+Synchronize SARC slots now ||| 立即同步存档槽位
+Finish interrupted synchronization ||| 恢复中断的同步
+An interrupted portable synchronization needs recovery. Close all native launchers and select Finish. ||| 便携存档同步曾中断，请关闭全部原生启动器并点击完成。
+Updated: {0} (Beijing time) ||| 已更新：{0}（北京时间）
+Runner configuration ||| 运行器配置
+Native launcher available ||| 原生启动器就绪
+Launcher executable not found ||| 未找到启动器可执行文件
+Game executable detected ||| 已识别游戏可执行文件
+Game executable not configured ||| 游戏可执行文件尚未配置
+More actions ||| 更多操作
 """;
 }

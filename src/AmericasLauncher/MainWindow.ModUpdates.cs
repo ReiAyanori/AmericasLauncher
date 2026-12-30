@@ -31,12 +31,22 @@ public partial class MainWindow
         ("Custom Radio with Vise Mod", CheckRadioUpdate), ("Exit Game", CheckExitGameUpdate),
         ("JF PC Native Controls", CheckJfUpdate), ("Skip Player Inputs", CheckSkipInputsUpdate),
         ("VarIable Weather Everywhere", CheckVarIableUpdate), ("Truekeys for Vodka", CheckTrueKeysUpdate),
-        ("SumoNoir Achievements", CheckAchievementsUpdate), ("FasterMP", CheckSixmUpdate), ("VI:MP", CheckVimpUpdate),
+        ("SumoNoir Achievements", CheckAchievementsUpdate), ("VI:MP", CheckVimpUpdate),
+        (MkCaption, CheckMkUpdate), (VrCaption, CheckVrUpdate), (HeroCaption, CheckSuperheroUpdate),
+        ("Real Car Logos", CheckCarLogosUpdate), ("Welcome to Miami", CheckMiamiUpdate), (SawgrassCaption, CheckSawgrassUpdate),
+        (BrandsCaption, CheckBrandsUpdate),
+        (IPhoneCaption, CheckIPhoneUpdate),
+        (LivingCaption, CheckLivingUpdate),
+        (GlareCaption, CheckGlareUpdate),
+        (SnowCaption, CheckSnowUpdate),
+        (InfernoCaption, CheckInfernoUpdate),
+        (GaragesCaption, CheckGaragesUpdate),
+        (HelpMeCaption, CheckHelpMeUpdate),
     ];
 
     private bool AnyModBusy() => _allModsBusy || _viseBusy || _wsBusy || _menyooBusy || _keroseneBusy || _viceXBusy
         || _x3GpsBusy || _lxBusy || _pandaBusy || _oberBusy || _auxViBusy || _modmeeBusy || _radioBusy || _exitGameBusy
-        || _jfBusy || _skipInputsBusy || _varIableBusy || _trueKeysBusy || _achBusy || _sixmBusy || _vimpBusy;
+        || _jfBusy || _skipInputsBusy || _varIableBusy || _trueKeysBusy || _achBusy || _vimpBusy || _mkBusy || _vrBusy || _sawgrassBusy || _heroBusy || _zbgcBusy || _viseFileBusy || _snowBusy || _infernoBusy || _livingBusy || CarLogos.Busy || Miami.Busy;
 
     private async void CheckAllMods_Click(object sender, RoutedEventArgs e) => await RunAllModsAsync(install: false);
 
@@ -461,25 +471,6 @@ public partial class MainWindow
         {
             using var release = JsonDocument.Parse(json);
             foreach (var row in rows) await InstallVarIableAsync(release.RootElement, row.Mods);
-        });
-    }
-
-    private async Task<ModUpdate?> CheckSixmUpdate()
-    {
-        if (SixmInstalledRunners().Count == 0) return null;
-        using var client = ModHttpClient();
-        var json = await client.GetStringAsync(SixmLatestApi);
-        using var doc = JsonDocument.Parse(json);
-        var tag = TagOfRelease(doc.RootElement);
-        var url = FindAssetUrl(doc.RootElement, IsSixmZip) ?? throw new InvalidDataException("the newest release has no sixm-mod zip.");
-        using var zip = new ZipArchive(new MemoryStream(await client.GetByteArrayAsync(url)));
-        var latest = SixmFiles.ToDictionary(f => f, f => ZipSha(zip, f));
-        var rows = SixmInstalledRunners()
-            .Where(r => SixmFiles.Any(f => ShaOf(Path.Combine(r.Dir, f)) != latest[f])).ToList();
-        return Behind("FasterMP", tag, rows.Select(r => r.Target.Runner.Title), async () =>
-        {
-            using var release = JsonDocument.Parse(json);
-            foreach (var row in rows) await InstallSixmAsync(release.RootElement, row.Dir);
         });
     }
 

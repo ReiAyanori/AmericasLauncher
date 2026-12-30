@@ -49,7 +49,10 @@ public static class NvHeapService
         return Parse(await stdout + "\n" + await stderr, leaves);
     }
 
-    /// <summary>Each leaf must appear exactly once as "name: ... shader heap N MiB". Returns the lowest N, or null.</summary>
+    /// <summary>
+    /// Each leaf must appear exactly once as "name: ... shader heap N MiB"; "shader heap not set (the driver's N MiB)"
+    /// is the driver default. Returns the lowest N, or null.
+    /// </summary>
     public static int? Parse(string output, IEnumerable<string> leaves)
     {
         int? min = null;
@@ -61,7 +64,7 @@ public static class NvHeapService
             {
                 var colon = line.IndexOf(':');
                 if (colon < 0 || !line[..colon].Trim().Equals(leaf, StringComparison.OrdinalIgnoreCase)) continue;
-                var m = Regex.Match(line[(colon + 1)..], @"shader heap (\d+) MiB");
+                var m = Regex.Match(line[(colon + 1)..], @"shader heap (?:not set \(the driver's )?(\d+) MiB", RegexOptions.IgnoreCase);
                 if (!m.Success) continue;
                 hits++;
                 mb = int.Parse(m.Groups[1].Value);

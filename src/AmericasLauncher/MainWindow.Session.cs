@@ -100,6 +100,7 @@ public partial class MainWindow
 
     private string SessionRunnerFolder(string key)
     {
+        if (ExternalLauncherFor(key) is { } launcher) return launcher.Folder;
         if (key == RunnerIds.Darner) return Path.GetDirectoryName(DarnerExe) ?? "";
         if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
         if (key == RunnerIds.Lmb) return LmbService.Root;
@@ -378,7 +379,9 @@ public partial class MainWindow
     {
         // Look up the playing profile before the backup list combines identical folders.
         var sourceId = SaveSourceIds.ForRunner(key);
-        var source = RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == sourceId);
+        var source = ExternalLauncherFor(key) is { } launcher
+            ? ExternalLauncherSource(launcher)
+            : RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == sourceId);
         if (source?.Saves is not { } folder) return null;
         var state = _sharedSaves.ReadAvailable();
         if (state != null && state.Runners.Any(r => string.Equals(r.Folder, folder, StringComparison.OrdinalIgnoreCase)))

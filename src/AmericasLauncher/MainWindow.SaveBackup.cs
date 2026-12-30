@@ -88,7 +88,22 @@ public partial class MainWindow
             DataFolderSource(BuiltInRunners.CnfGimzzy, Path.Combine(GimzzyDataRoot, "data")),
             DataFolderSource(BuiltInRunners.Tequila, TequilaService.DataDir),
             DataFolderSource(BuiltInRunners.Coroq, Path.Combine(CoroqService.Dir, "data")),
+            SuspectSaveSource("Suspect Classic", native: false),
+            SuspectSaveSource("Suspect Native", native: true),
         ];
+    }
+
+    private static BackupSource SuspectSaveSource(string label, bool native)
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var altData = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data");
+        var pkgData = Path.Combine(native ? SuspectPackage.NativeDir : SuspectPackage.ClassicDir, "data");
+        var altSaves = FindSavesFolderIn(altData);
+        if (altSaves != null) return new(label, altSaves, altData, false);
+        var pkgSaves = FindSavesFolderIn(pkgData);
+        if (pkgSaves != null) return new(label, pkgSaves, pkgData, false);
+        var hint = Directory.Exists(altData) ? altData : Directory.Exists(pkgData) ? pkgData : altData;
+        return new(label, null, hint, false);
     }
 
     private List<BackupSource> SaveBackupSources()
@@ -96,6 +111,18 @@ public partial class MainWindow
         var list = RunnerSaveSources();
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, folder));
+        list.AddRange(_config.ExternalLaunchers.Select(ExternalLauncherSource));
+        // Portable members remain ordinary readable backup sources. The central snapshot
+        // is an extra read-only source; no whole-folder restore can overwrite it.
+        try
+        {
+            if (_portableSync.Pending)
+                list.RemoveAll(s=>s.Saves!=null && _portableSync.Protects(s.Saves));
+            else if (_portableSync.Read() is { } portable && Directory.Exists(_portableSync.Data(portable)))
+                list.Add(new BackupSource("Portable shared saves", _portableSync.Data(portable), portable.Central, true));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        { /* A damaged synchronization record does not stop unrelated backup histories. */ }
 
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
         var state = _sharedSaves.ReadAvailable();
@@ -790,9 +817,14 @@ public partial class MainWindow
             return;
         }
 
-        // Where to: every place that has a saves folder; the place the backup came from first.
-        var targets = SaveBackupSources().Where(s => s.Saves != null && Directory.Exists(s.Saves)).ToList();
-        var isShared = _sharedSaves.Protection();
+        // Where to: every place that has a saves folder (or a data folder we can create data\7952987A\saves in).
+        var targets = SaveBackupSources()
+            .Select(s => s.Saves != null && Directory.Exists(s.Saves) ? s
+                : Directory.Exists(s.Hint) ? s with { Saves = Path.Combine(s.Hint, "7952987A", "saves") }
+                : null)
+            .OfType<BackupSource>()
+            .ToList();
+        var isShared = SharedWriteProtection();
         var excluded = targets.RemoveAll(s => isShared(s.Saves!) || !CanRestoreVodkaTarget(s));
         if (store == _sharedSaves.Backups && _sharedSaves.ReadAvailable() is { } group && SharedSaves.CanRestore(group, e))
             targets.Insert(0, SharedSource(group));
@@ -838,6 +870,7 @@ public partial class MainWindow
             _autoSaveBusy = true;
             try
             {
+                using var portable = _portableSync.Acquire();
                 using var mutation = _sharedSaves.BeginPrivateMutation();
                 if (!CanRestoreVodkaTarget(target)) return "Restore cancelled: the selected saves folder changed.";
                 mutation.VerifyTarget(target.Saves!);
@@ -860,8 +893,9 @@ public partial class MainWindow
     }
 
     private bool CanRestoreVodkaTarget(BackupSource source) =>
-        source.SaveSourceId != RunnerIds.Vodka
-        || ConfirmSaveTarget(RunnerIds.Vodka, source.Saves, source.RedirectedVodka);
+        source.Saves != null && !_portableSync.Protects(source.Saves) &&
+        (source.SaveSourceId != RunnerIds.Vodka
+        || ConfirmSaveTarget(RunnerIds.Vodka, source.Saves, source.RedirectedVodka));
 
     private BackupSource? PickRestoreTarget(List<BackupSource> targets, SaveBackupStore.Entry e)
     {
@@ -890,5 +924,19 @@ public partial class MainWindow
         win.Content = DialogLayout(new UIElement[] { stack }, cancel);
         win.ShowDialog();
         return result;
+    }
+
+    private void SaveInnerScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is ScrollViewer inner && inner.ScrollableHeight > 0 &&
+            ((e.Delta < 0 && inner.VerticalOffset < inner.ScrollableHeight) || (e.Delta > 0 && inner.VerticalOffset > 0)))
+            return;
+        e.Handled = true;
+        var args = new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = UIElement.MouseWheelEvent,
+            Source = sender,
+        };
+        SaveView.RaiseEvent(args);
     }
 }

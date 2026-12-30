@@ -7,6 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>AmericasLauncher</AssemblyName>
+    <AssemblyTitle>ReiAyanori Launcher</AssemblyTitle>
+    <Product>ReiAyanori Launcher</Product>
+    <Description>ReiAyanori Launcher</Description>
     <RootNamespace>AmericasLauncher</RootNamespace>
     <!-- Fallback only. Release builds pass -p:Version from the tag; local builds take it from the nearest git tag (below). -->
     <_FallbackVersion>3.0.5</_FallbackVersion>
@@ -48,6 +51,8 @@
     <EmbeddedResource Include="..\..\release-notes\v*.md" LogicalName="relnotes/%(Filename)%(Extension)" />
     <!-- Optional cover art (assets\covers\README.md): shown behind the runners instead of the game's splash. -->
     <EmbeddedResource Include="assets\covers\cover.*" LogicalName="covers/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets\vodka-continued.png" LogicalName="logos/vodka-continued.png" />
+    <EmbeddedResource Include="assets\coroq.png" LogicalName="logos/coroq.png" />
     <Resource Include="assets\logo.png" />
     <Resource Include="assets\background.jpg" />
     <Resource Include="assets\americas-logo.ico" />

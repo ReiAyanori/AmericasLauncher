@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
+using System.IO;
 using Microsoft.Win32.SafeHandles;
 using Windows.Win32;
 using Windows.Win32.System.Threading;
@@ -48,6 +49,31 @@ internal sealed class RunningProcess : IDisposable
         }
         handle.Dispose();
         return null;
+    }
+
+    /// <summary>
+    /// Every running process whose exe is inside <paramref name="folder"/>, whatever the exe is called. Windows
+    /// reports the real path, so a folder reached through a link is compared by its target too. The caller disposes them.
+    /// </summary>
+    public static List<Process> StartedFrom(string folder)
+    {
+        var found = new List<Process>();
+        if (!Directory.Exists(folder)) return found;
+        var full = System.IO.Path.GetFullPath(folder);
+        var folders = new List<string> { full };
+        try { folders.Add(RunnerCleanup.ResolveFolderAliases(full)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* only the path as given */ }
+
+        foreach (var process in Process.GetProcesses())
+        {
+            using var running = Open(process.Id);
+            if (running != null && folders.Any(f => running.Path.StartsWith(
+                    System.IO.Path.TrimEndingDirectorySeparator(f) + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                found.Add(process);
+            else
+                process.Dispose();
+        }
+        return found;
     }
 
     public bool HasExited => !PInvoke.GetExitCodeProcess(_handle, out var code) || code != StillActive;

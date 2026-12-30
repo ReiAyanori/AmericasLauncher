@@ -53,6 +53,9 @@ public partial class MainWindow
 
         if (TequilaService.IsInstalled)
             list.Add(new JfTarget(BuiltInRunners.Tequila, TequilaService.Dir, TequilaService.ModsDir, false));
+
+        if (SuspectPackage.IsInstalled(SuspectIsNative))
+            list.Add(new JfTarget(BuiltInRunners.Suspect, SuspectPackage.DirFor(SuspectIsNative), SuspectPackage.ModsDir, false));
         return list;
     }
 

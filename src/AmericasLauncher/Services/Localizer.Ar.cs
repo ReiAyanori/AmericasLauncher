@@ -2177,16 +2177,13 @@ Edit your character in the game. Install asks which runner it is for. ||| عدّ
 Latest release: {0} ||| أحدث إصدار: {0}
 Could not read latest version. ||| تعذّرت قراءة أحدث إصدار.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| طقس أكثر تنوعًا
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| عند تشغيل هذا المود، يتم إيقاف إعداد Weather fix الخاص بـ Vodka.
 Weather Settings ||| إعدادات الطقس
 Opens VarIableWeather.ini in the mods folder. ||| يفتح VarIableWeather.ini في مجلد المودات.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| يأتي الطقس على شكل فترات: طقس صافٍ من اللعبة، ثم طقس متقلب من غيوم ومطر ورعد وعواصف. يسأل التثبيت لأي مشغّل هو. إعدادات الطقس تعدّل VarIableWeather.ini (مدة الفترات، والتقلب، والأعاصير).
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| اضغط F8 في اللعبة لفتح قائمة FasterMP. اختر خادمًا للانضمام واللعب معًا.
 Host server ||| استضافة خادم
 Opens the hosting guide. ||| يفتح دليل الاستضافة.
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| تعدد لاعبين للعبة Larp: شاهدوا بعضكم، وقودوا، وقاتلوا وتحدثوا معًا. يسأل التثبيت لأي مشغّل هو. استضافة خادم تشرح كيفية تشغيل الخادم.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| فودكا - AMD Radeon
 Theme ||| المظهر
@@ -2283,7 +2280,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| تم تثبيت {0} في {1}.
 Removed from {0}. ||| تمت الإزالة من {0}.
 No {0} in {1}. ||| لا يوجد {0} في {1}.
-Delete FasterMP from {0}? ||| حذف FasterMP من {0}؟
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| حذف VarIable Weather Everywhere من {0}؟ ستُحذف أيضًا إعداداته في VarIableWeather.ini.
 New Setup: {0} ||| إعداد جديد: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| المشغّل: {0}. اضغط «البحث عن تحديث»، ثم «العب Series S» أو «العب Series X».
@@ -2410,6 +2406,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| امتداد اللعبة
+PC Specific and Fixes ||| خاص بالكمبيوتر وإصلاحات
 Game folder ||| مجلد اللعبة
 Game settings ||| إعدادات اللعبة
 Gimzzy ||| gimzzy
@@ -2775,5 +2772,24 @@ Updated: ||| تم التحديث:
 Could not check or update: ||| تعذّر التحقق أو التحديث:
 All installed mods are up to date. ||| كل التعديلات المثبتة محدّثة.
 Music in the game's radio ||| موسيقى في راديو اللعبة
+AI NPCs (VISE plugin) ||| شخصيات ذكاء اصطناعي (إضافة VISE)
+AI NPCs for GTA VI story mode ||| شخصيات ذكاء اصطناعي لطور القصة في GTA VI
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET هي إضافة VISE. يجب تثبيت Vise Mod أولاً في المشغّل.
+NPC styles in shops ||| أنماط الشخصيات في المتاجر
+NPC styles and clothes in shops ||| أنماط وملابس الشخصيات في المتاجر
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops هي إضافة VISE (0.9.8+). يجب تثبيت Vise Mod أولاً.
+TRAP phone app ||| تطبيق هاتف TRAP
+TRAP phone app & street career ||| تطبيق TRAP ومسيرة الشارع
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING هي إضافة VISE. يجب تثبيت Vise Mod أولاً.
+More phone app slots ||| المزيد من خانات التطبيقات
+64 custom phone app slots ||| 64 خانة تطبيقات مخصصة
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles هي إضافة VISE. يجب تثبيت Vise Mod أولاً.
+Emote wheel (VISE plugin) ||| عجلة الرقصات (إضافة VISE)
+157 emotes, wheel & party mode ||| 157 حركة، عجلة وطور الحفلة
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes هي إضافة VISE. يجب تثبيت أحدث نسخة من Vise Mod أولاً.
+Classic (3.x) | Native ||| كلاسيكي (3.x) | أصلي
+Suspect is not installed. Click Install first. ||| Suspect غير مثبت. انقر على تثبيت أولاً.
+Use Suspect Classic (3.x) ||| استخدام Suspect Classic (3.x)
+Use Suspect Native ||| استخدام Suspect Native
 """;
 }

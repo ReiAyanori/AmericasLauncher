@@ -2178,16 +2178,13 @@ Edit your character in the game. Install asks which runner it is for. ||| Змі
 Latest release: {0} ||| Останній реліз: {0}
 Could not read latest version. ||| Не вдалося прочитати останню версію.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| Різноманітніша погода
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Поки цей мод запущено, власне налаштування Weather fix у Vodka вимкнено.
 Weather Settings ||| Налаштування погоди
 Opens VarIableWeather.ini in the mods folder. ||| Відкриває VarIableWeather.ini у папці модів.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Погода йде періодами: спочатку погода самої гри, потім нестабільна з хмарами, дощем, грозою та штормами. Встановлення питає, для якого раннера. Налаштування погоди редагують VarIableWeather.ini (тривалість періодів, мінливість, урагани).
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Натисніть F8 у грі, щоб відкрити меню FasterMP. Оберіть сервер і грайте разом.
 Host server ||| Розмістити сервер
 Opens the hosting guide. ||| Відкриває посібник з розміщення.
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеєр для Larp: бачити одне одного, їздити, битися й розмовляти разом. Встановлення питає, для якого раннера. Розміщення сервера пояснює, як його запустити.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka — AMD Radeon
 Theme ||| Тема
@@ -2348,7 +2345,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| Встановлено {0} до {1}.
 Removed from {0}. ||| Видалено з {0}.
 No {0} in {1}. ||| Немає {0} у {1}.
-Delete FasterMP from {0}? ||| Видалити FasterMP з {0}?
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| Видалити VarIable Weather Everywhere з {0}? Його налаштування VarIableWeather.ini також буде видалено.
 New Setup: {0} ||| Нове налаштування: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Раннер: {0}. Перевірте оновлення, потім грайте в Series S або Series X.
@@ -2411,6 +2407,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| Розширення гри
+PC Specific and Fixes ||| Для ПК та виправлення
 Game folder ||| Папка гри
 Game settings ||| Налаштування гри
 Gimzzy ||| gimzzy
@@ -2776,5 +2773,24 @@ Updated: ||| Оновлено:
 Could not check or update: ||| Не вдалося перевірити або оновити:
 All installed mods are up to date. ||| Усі встановлені моди оновлені.
 Music in the game's radio ||| Музика в ігровому радіо
+AI NPCs (VISE plugin) ||| ШІ NPC (плагін VISE)
+AI NPCs for GTA VI story mode ||| ШІ NPC для сюжетного режиму GTA VI
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET — це плагін VISE. Спочатку встановіть Vise Mod.
+NPC styles in shops ||| Стилі NPC у магазинах
+NPC styles and clothes in shops ||| Стилі та одяг NPC у магазинах
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops — це плагін VISE (0.9.8+). Спочатку встановіть Vise Mod.
+TRAP phone app ||| Застосунок TRAP
+TRAP phone app & street career ||| Застосунок TRAP і вулична кар'єра
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING — це плагін VISE. Спочатку встановіть Vise Mod.
+More phone app slots ||| Більше слотів застосунків
+64 custom phone app slots ||| 64 власні слоти застосунків
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles — це плагін VISE. Спочатку встановіть Vise Mod.
+Emote wheel (VISE plugin) ||| Колесо емоцій (плагін VISE)
+157 emotes, wheel & party mode ||| 157 емоцій, колесо та режим вечірки
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes — це плагін VISE. Спочатку встановіть найновіший Vise Mod.
+Classic (3.x) | Native ||| Класичний (3.x) | Нативний
+Suspect is not installed. Click Install first. ||| Suspect не встановлено. Спочатку натисніть «Встановити».
+Use Suspect Classic (3.x) ||| Використовувати Suspect Classic (3.x)
+Use Suspect Native ||| Використовувати Suspect Native
 """;
 }

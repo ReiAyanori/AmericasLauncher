@@ -4,6 +4,46 @@ The questions that are asked most, with their answers. Please read this before y
 
 If your problem is here, add what you know to the linked thread instead of opening a new one.
 
+## Fake download site
+
+**Is `americaslauncher[.]org` an official site?**
+No. Do not open it. The Windows launcher is published on the [Releases page](https://github.com/isaac-btw/AmericasLauncher/releases) of this repository. A player reported that the lookalike site, found through a Bing search, serves a modified build with an infostealer (malware that steals saved passwords and sessions), identified in the report as Akira Stealer. What is said below about the fake build and the infection comes from the analysis in that report. ([#1279](https://github.com/isaac-btw/AmericasLauncher/issues/1279))
+
+**How do I tell a fake build from the real one?**
+Do not run it while you check.
+
+- **Look for `dx11h.dll` next to `AmericasLauncher.exe`.** The reported fake has it. The official zips we checked (v2.1.7, v3.5.5 and v3.6.7) contain no DLL files. Another fake could look different, so a missing `dx11h.dll` does not prove that a build is real.
+- **Compare the SHA-256 of the zip you downloaded.** Open PowerShell and run this with the path of your file:
+
+  ```powershell
+  Get-FileHash "$env:USERPROFILE\Downloads\AmericasLauncher-v2.1.7-win-x64.zip" -Algorithm SHA256
+  ```
+
+  On the [Releases page](https://github.com/isaac-btw/AmericasLauncher/releases), find the same version and open **Assets**: GitHub shows `sha256:` and the hash next to the zip. Both must be the same (capital letters do not matter). If they differ, delete the zip and do not run it.
+
+The reported fake uses the name of the v2.1.7 zip:
+
+| `AmericasLauncher-v2.1.7-win-x64.zip` | SHA-256 |
+|---|---|
+| Official | `713615c5ff2a5360acdaa8b9f4aee868cf5d342c2fad416ea9512f65ffc241d6` |
+| Fake, from the report | `e09a24df8e2f4d27de0c2e04b59c437141ccd00c10aa1d9a7779ae5ed409b187` |
+
+**I ran the fake build. What now?**
+Treat the PC as infected, even if you see none of these signs from the report:
+
+- a startup entry named `Microsoft Display Driver Manager` (under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`)
+- the folder `%LOCALAPPDATA%\Programs\Python\Python399`
+- `LongshotLauncher-caveload.log` or `aka2d268f8b2e52b18.mjs` in `%TEMP%`
+
+Deleting or updating the launcher does not remove the malware. The report recommends:
+
+1. Disconnect the PC from the internet.
+2. From **another** device, change your passwords and sign out of all sessions. Treat everything saved in the browser as stolen.
+3. Remove the startup entry, the `Python399` folder, the files in `%TEMP%` and the fake download. Empty the Recycle Bin too.
+4. Scan the PC with updated antivirus signatures. A clean Windows install is the safest option.
+
+Do not run commands that strangers post as a fix in issues or discussions. The report warns that bots answer issues here with malicious PowerShell.
+
 ## Performance
 
 **How can I compare two runners?**

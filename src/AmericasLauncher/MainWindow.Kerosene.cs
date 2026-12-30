@@ -32,16 +32,21 @@ public partial class MainWindow
     [
         new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null,
             "vodka.exe", KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null,
+            "vodka.exe", KeroseneService.Kind.Larp, false),
             new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null,
                 "vodka-continued.exe", KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.Root : null, Path.GetRelativePath(LmbService.Root, LmbService.EngineExe), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.Lmb, () => File.Exists(LmbService.EngineExe) ? LmbService.Root : null, Path.GetRelativePath(LmbService.Root, LmbService.EngineExe), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfAmd, () => CnfAmdFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", KeroseneService.Kind.Larp, true),
         new(BuiltInRunners.Darner, () => _config.DarnerFolder, "darner.exe", KeroseneService.Kind.Victory, false),
         new(BuiltInRunners.ReVictory, () => _config.ReVIctoryFolder, "victory.exe", KeroseneService.Kind.Victory, false),
+        new(BuiltInRunners.Bogdy, () => BogdyPackage.Root, BogdyPackage.Exe, KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.Tequila, () => TequilaService.Dir, "tequila.exe", KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.Suspect, () => SuspectPackage.NativeDir, Path.GetFileName(SuspectPackage.ExePathFor(true) ?? "Suspect-Native.exe"), KeroseneService.Kind.Larp, false),
     ];
 
     /// <summary>Asks which runner to install Kerosene for. Null when cancelled or when no runner has its game exe.</summary>

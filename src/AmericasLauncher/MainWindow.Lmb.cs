@@ -97,13 +97,27 @@ public partial class MainWindow
     {
         if (_lmbPanel != null) return;
         var log = _runnerLogs.Get(RunnerIds.Lmb);
-        var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
+        var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, () => _config.GameExe, ApiHttp, LmbPickVersion, log);
         panel.MoveFolderRequested = MoveLmbFolder;
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ShortcutRequested += LmbShortcut_Requested;
         _lmbPanel = panel;
         CnfLmbHost.Content = panel;
+    }
+
+    /// <summary>
+    /// Keeps LMB's game_dir in step with the Game Folder and Game Exe from Settings. LMB reads that file when it
+    /// starts, so a changed folder or exe must reach it without reinstalling; the folder that holds the exe is used
+    /// because the Game Folder may be its parent.
+    /// </summary>
+    private void SyncLmbGameDir()
+    {
+        if (!LmbService.IsInstalled) return;
+        var folder = LmbGameDir.Resolve(_config.GameFolder, _config.GameExe);
+        if (folder.Length == 0 || !Directory.Exists(folder)) return;
+        try { LmbToml.WriteGameDir(folder); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>

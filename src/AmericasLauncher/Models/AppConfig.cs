@@ -12,6 +12,9 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
         && !(UpdateAvailable && autoUpdate);
 }
 
+public sealed record ExternalLauncher(string Folder, string LauncherExe, string? GameExe,
+    string? SavesFolder = null, Dictionary<string, string>? Environment = null);
+
 public sealed class AppConfig
 {
     // Startup may save migrated settings before the user edits anything. Keep
@@ -72,6 +75,9 @@ public sealed class AppConfig
 
     /// <summary>Runners the player already had: runner id to its exe.</summary>
     public Dictionary<string, string> LinkedRunners { get; set; } = new();
+    public List<ExternalLauncher> ExternalLaunchers { get; set; } = new();
+    public string ExternalLauncherRoot { get; set; } = "";
+    public List<string> ExternalLauncherIgnoredFolders { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
     // A player can explicitly adopt an existing copy even in a launcher's default folder.
     public List<string> PlayerRunnerFolders { get; set; } = new();
@@ -222,6 +228,23 @@ public sealed class AppConfig
 
     /// <summary>World Smith Trainer VI: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
+
+    /// <summary>MK Trainer VI: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> MkTrainerInstalled { get; set; } = new();
+    public Dictionary<string, string> SnowInstalled { get; set; } = new();
+    public Dictionary<string, string> InfernoInstalled { get; set; } = new();
+
+    /// <summary>Superhero Mod (SuperGTA): runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> SuperheroInstalled { get; set; } = new();
+
+    /// <summary>Real Car Logos: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> CarLogosInstalled { get; set; } = new();
+
+    /// <summary>Welcome to Miami: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> WelcomeToMiamiInstalled { get; set; } = new();
+
+    /// <summary>VR Mod: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> VrModInstalled { get; set; } = new();
 
     /// <summary>SumoNoir Achievements: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> AchievementsInstalled { get; set; } = new();

@@ -491,7 +491,8 @@ public sealed class RunnerService
 
     /// <summary>
     /// Stops every running process that was started from this runner's own built exe
-    /// (e.g. a leftover victory.exe in the background). Processes with the same name that live
+    /// (e.g. a leftover victory.exe in the background), and the game Bogdy starts from its native
+    /// folder. Processes with the same name that live
     /// somewhere else, such as another runner's victory.exe, are not touched.
     /// Returns how many processes were stopped.
     /// </summary>
@@ -534,7 +535,7 @@ public sealed class RunnerService
         return (total, count);
     }
 
-    /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
+    /// <summary>Running processes that were started from this runner's own built exe or Bogdy's native folder. The caller disposes them.</summary>
     private static List<Process> FindRunnerProcesses(RunnerProfile p)
     {
         var exePath = Path.GetFullPath(ExePath(p));
@@ -555,6 +556,10 @@ public sealed class RunnerService
 
             proc.Dispose();
         }
+
+        // Bogdy's exe can hand over to a game in its native folder and exit: no process tree leads to that one.
+        if (p.Definition.DefaultInstallationMethod == InstallationKind.BogdyPackage)
+            found.AddRange(RunningProcess.StartedFrom(BogdyPackage.NativeFolderFor(BogdyNvidia)));
 
         return found;
     }

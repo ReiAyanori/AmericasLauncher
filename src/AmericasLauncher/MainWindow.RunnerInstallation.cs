@@ -12,7 +12,7 @@ public partial class MainWindow
     // a version menu. New Setup awaits PrepareSetup before it can build or enable Save.
     // A shortcut awaits UpdateBeforePlay before starting the game. Null means the method
     // has no action for that entry point.
-    private sealed record ProfileInstaller(
+    internal sealed record ProfileInstaller(
         Func<Task> InstallFromCard,
         Action? ConfigureButtons = null,
         Func<Task>? UpdateSource = null,
@@ -26,7 +26,7 @@ public partial class MainWindow
 
     // The main Install button uses the first method in the definition. A separate
     // action such as Install Release can request a different method for this click.
-    private ProfileInstaller InstallerFor(RunnerProfile profile, InstallationKind? requestedMethod = null)
+    internal ProfileInstaller InstallerFor(RunnerProfile profile, InstallationKind? requestedMethod = null)
     {
         var method = requestedMethod ?? profile.Definition.DefaultInstallationMethod;
         if (!profile.Definition.Offers(method))
@@ -58,7 +58,8 @@ public partial class MainWindow
                 UpdateBeforePlay: () => InstallVodkaReleaseAsync(profile, updateBeforePlay: true)),
 
             InstallationKind.GitHubRelease => new(
-                InstallFromCard: () => ShowCustomReleaseMenuAsync(profile)),
+                InstallFromCard: () => ShowCustomReleaseMenuAsync(profile),
+                PrepareSetup: () => InstallLatestReleaseAsync(profile)),
 
             InstallationKind.BogdyPackage => new(
                 InstallFromCard: ShowBogdyInstallMenuAsync,
@@ -87,12 +88,14 @@ public partial class MainWindow
         LostSavesButton.Visibility = Visibility.Collapsed;
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         CoroqGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Coroq ? Visibility.Visible : Visibility.Collapsed;
-        VodkaGameSettingsButton.Visibility = IsBogdy(profile) || profile?.Definition.Id == RunnerIds.Coroq ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
+        SuspectGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Suspect ? Visibility.Visible : Visibility.Collapsed;
+        VodkaGameSettingsButton.Visibility = IsBogdy(profile) || profile?.Definition.Id is RunnerIds.Coroq or RunnerIds.Suspect ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         ApplyConsolePicker(profile);
         ApplyBogdyGpu(profile);
         UpdateRuntimeButtonColor(profile);
         RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true
             ? Visibility.Visible : Visibility.Collapsed;
+        SetupCheckButton.Visibility = OffersSetupCheck(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaNoteBorder.Visibility = Visibility.Collapsed;
         VodkaSslNote.Visibility = Visibility.Collapsed;
         VodkaFirstLaunchCard.Visibility = profile != null && profile.Supports(RunnerCapability.FirstLaunchNotice)
@@ -181,10 +184,11 @@ public partial class MainWindow
     // Use Pre-Settings for the runner that is still selected when the UI is idle.
     private void OfferFirstInstallPresets(RunnerProfile profile)
     {
-        if (!profile.Supports(RunnerCapability.FirstInstallPresets)) return;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
         {
-            if (SelectedProfile == profile) ShowVodkaPreSettings(profile);
+            if (SelectedProfile == profile && profile.Supports(RunnerCapability.FirstInstallPresets))
+                ShowVodkaPreSettings(profile);
+            OfferSaveCopyOnFirstInstall(profile.DisplayName, VodkaDataHome(profile), _runnerLogs.WriterFor(profile.Id));
         });
     }
 

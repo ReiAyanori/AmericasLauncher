@@ -201,7 +201,11 @@ public partial class MainWindow
         profile.SetCustomName(null);
         _config.AddedCustomRunners.RemoveAll(x => SameId(x, id));
         _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, id));
-        if (_runnerRegistry.FindCard(id) is { } card) card.IsFavorite = false;
+        if (_runnerRegistry.FindCard(id) is { } card)
+        {
+            card.IsFavorite = false;
+            card.Logo = null;
+        }
         profile.HealthState = RunnerHealthState.NotInstalled;
         if (SameId(_config.OneClickRunnerId, id))
         {
@@ -229,8 +233,6 @@ public partial class MainWindow
         foreach (var profile in ActiveExecutableProfiles)
             RunnerService.RefreshLocalHealth(profile, RunnerInstalled(profile));
 
-        foreach (var card in _launchGameCards.Values)
-            card.RefreshStatus(_selection.Current == card.Runner);
     }
 
     private static bool IsMiniXs(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.MiniXs;
@@ -415,7 +417,8 @@ public partial class MainWindow
         VersionText.Visibility = hasVersion ? Visibility.Visible : Visibility.Collapsed;
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(profile)) MiniXsApplyLaunchUi(installed, idle);
-        else RuntimeButton.Visibility = Visibility.Collapsed;
+        else RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true ? Visibility.Visible : Visibility.Collapsed;
+        SetupCheckButton.Visibility = Visibility.Collapsed;
         if (profile?.Definition.Id == RunnerIds.Tequila) ApplyTequilaCardLayout(installed, idle, versionTag);
         else HideTequilaCardRows();
         if (running) SetStatus("Running...", "Accent.Light");

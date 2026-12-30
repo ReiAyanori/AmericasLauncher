@@ -59,6 +59,7 @@ public static class TequilaService
         new("XeSS", "Intel XeSS", @"xess\libxess.dll"),
         new("SDL3", "SDL3", "SDL3.dll"),
         new("DLSSINT8", "DLSS INT8 Accelerator (optional)", @"dlss-int8\dlssg_sm86.dll", Optional: true),
+        new(DlssNeuralRendering.Key, "NVIDIA DLSS 5 Neural Rendering (experimental, optional)", @"dlss\nvngx_dlssnr.dll", Optional: true),
     };
 
     public static bool HasRuntime(Runtime runtime) => File.Exists(Path.Combine(Dir, runtime.Marker));
@@ -79,6 +80,8 @@ public static class TequilaService
         public bool PerfOverlay { get; set; }
         public bool Trophies { get; set; } = true;
         public bool WeatherFix { get; set; } = true;
+        public bool UltimateEdition { get; set; }
+        public bool ViceCityPack { get; set; }
     }
 
     public static State LoadState()
@@ -336,6 +339,10 @@ public static class TequilaService
         env["LARP_ACHIEVEMENTS"] = state.Trophies ? "1" : null;
         env["LARP_WEATHER_FIX"] = state.WeatherFix ? "1" : "0";
         env["LARP_DS_SPEAKER"] = "0";
+        var owned = new List<string>();
+        if (state.UltimateEdition) owned.Add("9PN4LLBR8RCH");
+        if (state.ViceCityPack) owned.Add("9PLVSSH8849X");
+        env["LARP_OWNED"] = owned.Count > 0 ? string.Join(",", owned) : null;
 
         var args = $"run \"{GameExe(gameFolder)}\" --execute --console {(state.SeriesS ? "series-s" : "series-x")} --"
             + (state.SkipIntro ? " -skipToIIS" : "");

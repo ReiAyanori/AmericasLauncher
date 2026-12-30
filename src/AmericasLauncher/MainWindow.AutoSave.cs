@@ -82,7 +82,7 @@ public partial class MainWindow
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
     private bool AutoSaveHasBackup()
     {
-        var isShared = _sharedSaves.Protection();
+        var isShared = SharedWriteProtection();
         foreach (var sourceId in AutoSaveSourceIds)
         {
             var saves = AutoSaveSavesFolder(sourceId, forWrite: true);
@@ -223,7 +223,7 @@ public partial class MainWindow
         var destinations = choices.Where(c => c.Box.IsChecked == true)
             .Select(c => (c.Runner, Saves: AutoSaveSavesFolder(c.Runner.Id, forWrite: true),
                 Redirected: IsRedirectedSaveTarget(c.Runner.Id))).ToList();
-        var isShared = _sharedSaves.Protection();
+        var isShared = SharedWriteProtection();
         if (destinations.Any(t => t.Saves is { } path && isShared(path)))
         {
             LocBox.Show("Auto Save cannot replace a shared saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -274,8 +274,9 @@ public partial class MainWindow
                 var backup = AutoSaveBackupPath(saves);
                 await Task.Run(() =>
                 {
+                    using var portable = _portableSync.Acquire();
                     using var mutation = _sharedSaves.BeginPrivateMutation();
-                    if (!Dispatcher.Invoke(Confirmed)) throw new IOException("The selected saves folder changed.");
+                    if (!Dispatcher.Invoke(Confirmed) || _portableSync.Protects(saves)) throw new IOException("The selected saves folder changed or belongs to portable synchronization.");
                     mutation.VerifyTarget(saves);
                     mutation.VerifyTarget(backup);
                     if (!Directory.Exists(backup))
@@ -350,7 +351,7 @@ public partial class MainWindow
         if (!CanModifyAutoSaves("Re-Save")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string SourceId, string Saves, string Backup, bool Redirected)>();
-        var isShared = _sharedSaves.Protection();
+        var isShared = SharedWriteProtection();
         foreach (var sourceId in AutoSaveSourceIds)
         {
             var saves = AutoSaveSavesFolder(sourceId, forWrite: true);
@@ -393,8 +394,9 @@ public partial class MainWindow
                     && (!b.Redirected || VodkaDefaultSaves.CanWrite(b.Backup, directory: true));
                 await Task.Run(() =>
                 {
+                    using var portable = _portableSync.Acquire();
                     using var mutation = _sharedSaves.BeginPrivateMutation();
-                    if (!Dispatcher.Invoke(Confirmed)) throw new IOException("The selected saves folder changed.");
+                    if (!Dispatcher.Invoke(Confirmed) || _portableSync.Protects(b.Saves) || _portableSync.Protects(b.Backup)) throw new IOException("The selected saves folder changed or belongs to portable synchronization.");
                     mutation.VerifyTarget(b.Backup);
                     if (b.Redirected && !VodkaDefaultSaves.CanPromoteBackup(b.Backup))
                         throw new IOException("Cannot use the selected Vodka save backup.");

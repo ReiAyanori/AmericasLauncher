@@ -48,11 +48,43 @@ public partial class MainWindow
                 var status = await GetSharedSavesAsync();
                 if (!SharedSavesToggle.IsVisible || status.Enabled || status.NeedsRecovery) return;
                 if (ChooseSharedRunners(status) is not { } choice) return;
-                await SetSharedSavesEnabledAsync(true, choice.Runners, choice.Start);
+                string? central = null;
+                string? legacySource = null;
+                if (!LegacySharingActive() && _portableSync.Read() == null)
+                {
+                    central = PortableSlotSync.SuggestedCentral(choice.Runners, Paths.Root);
+                    var location = LocBox.Show("Use this new shared directory? Select No to choose a different empty directory.\n\n" + central,
+                        "Portable shared saves", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                    if (location == MessageBoxResult.Cancel) return;
+                    if (location == MessageBoxResult.No)
+                    {
+                        central = PickFolder("Choose an empty shared saves directory", Path.GetDirectoryName(central)!);
+                        if (central == null) return;
+                    }
+                    if (_sharedSaves.Read() is { Enabled:false, Busy:false } retained &&
+                        choice.Start != null && string.Equals(retained.Title,choice.Start.Title,StringComparison.OrdinalIgnoreCase))
+                    {
+                        var pick = LocBox.Show("Use progress retained from the old shared folder instead of the selected runner? The old folder is preserved.\n\n" +
+                            _sharedSaves.DataFolder(retained), "Portable shared saves", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                        if (pick == MessageBoxResult.Cancel) return;
+                        if (pick == MessageBoxResult.Yes) legacySource = _sharedSaves.DataFolder(retained);
+                    }
+                    if (LocBox.Show("Synchronize complete SARC slots only? Existing matching slots will follow the chosen source; different non-conflicting slots are preserved. Overwritten slots retain backups. Settings and other profile data are not replaced.\n\n" +
+                        central, "Portable shared saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                }
+                await SetSharedSavesEnabledAsync(true, choice.Runners, choice.Start, central, legacySource);
             }
             else
             {
                 // Turning off must also work after a partial switch or with unreadable slots.
+                if (!LegacySharingActive())
+                {
+                    if (_portableSync.Read() is not { Enabled:true }) return;
+                    if (LocBox.Show("Turn off portable synchronization? Each runner keeps its current real saves. Central progress and all replacement backups remain available.",
+                        "Portable shared saves", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                        await SetSharedSavesEnabledAsync(false);
+                    return;
+                }
                 if (_sharedSaves.Read() is not { Enabled: true } group) return;
                 string prompt = Localizer.T("Restore each runner’s original saves? Shared progress will stay in this folder.")
                     + "\n\n" + string.Join(", ", group.Runners.Select(r => r.Name)) + "\n\n" + _sharedSaves.DataFolder(group);
@@ -109,8 +141,8 @@ public partial class MainWindow
             body.Children.Add(SharedPath(status.Folder));
         }
         body.Children.Add(Txt(first
-            ? "Choose at least two runners for the same game. All saves from the starting runner will be copied."
-            : "Choose at least two runners. Progress made while sharing was off stays separate."));
+            ? "Choose at least two portable runners for the same game. Only complete SARC slots are synchronized. Choose the starting runner."
+            : "Resume the same portable group. Non-conflicting changes are synchronized; conflicting progress requires review."));
         body.Children.Add(Txt("Use compatible save versions. The launcher does not merge or convert saves.", 12, "Status.Attention"));
         if (!status.CanEnable)
             body.Children.Add(Txt("Start two runners for the same game and save in at least one of them.", 13, "Status.Attention"));

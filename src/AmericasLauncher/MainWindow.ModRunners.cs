@@ -10,7 +10,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// VarIable Weather and FasterMP share the same list of runners and mods folders.
+/// VarIable Weather and other mods share this list of runners and mods folders.
 /// Menyoo also supports runners that have no mods folder here.
 /// </summary>
 public partial class MainWindow
@@ -32,6 +32,7 @@ public partial class MainWindow
         RunnerIds.CnfGimzzy => CnfGimzzyModsPath,
         RunnerIds.MiniXs => Path.Combine(MiniXsService.Dir, "mods"),
         RunnerIds.Tequila => TequilaService.ModsDir,
+        RunnerIds.Suspect => SuspectPackage.ModsDir,
         _ => null,
     };
 

@@ -42,7 +42,7 @@ public sealed class LauncherUpdateService
         return v == null ? "0.0.0" : $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
     }
 
-    private const string Repo = "isaac-btw/AmericasLauncher";
+    private const string Repo = "ReiAyanori/AmericasLauncher";
     private const string LatestReleaseApi = $"https://api.github.com/repos/{Repo}/releases/latest";
 
     /// <summary>
@@ -51,9 +51,6 @@ public sealed class LauncherUpdateService
     /// API answers 403/429.
     /// </summary>
     private const string LatestReleasePage = $"https://github.com/{Repo}/releases/latest";
-
-    /// <summary>Mirror of the same repository, used when GitHub cannot be reached or the repository is unavailable (451).</summary>
-    private const string MirrorLatestReleaseApi = "https://git.gtahub.st/api/v1/repos/github/isaac-btw--AmericasLauncher/releases/latest";
 
     private const string ExeName = "AmericasLauncher.exe";
     private const string OldSuffix = ".update-old";
@@ -113,31 +110,6 @@ public sealed class LauncherUpdateService
 
     public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default)
     {
-        try
-        {
-            return await CheckGitHubApiAsync(ct);
-        }
-        catch (Exception ex) when (UsesMirror(ex) && !ct.IsCancellationRequested)
-        {
-            // GitHub cannot be reached, or the repository is unavailable for legal reasons (HTTP 451).
-            LogProblem("update check: GitHub is not available (" + ex.Message + "), using the mirror");
-            return await CheckMirrorAsync(ct);
-        }
-    }
-
-    /// <summary>
-    /// The mirror is used only when GitHub gives no answer or answers 451. A 403/429 (request limit) and other errors
-    /// keep their own handling.
-    /// </summary>
-    private static bool UsesMirror(Exception ex) => ex switch
-    {
-        TaskCanceledException => true,
-        HttpRequestException h => h.StatusCode is null or HttpStatusCode.UnavailableForLegalReasons,
-        _ => false,
-    };
-
-    private static async Task<LauncherUpdateResult> CheckGitHubApiAsync(CancellationToken ct)
-    {
         using var resp = await Http.GetAsync(LatestReleaseApi, ct);
         if (resp.StatusCode == HttpStatusCode.NotFound) return NoRelease();
 
@@ -157,19 +129,6 @@ public sealed class LauncherUpdateService
             }
         }
 
-        resp.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
-        return ParseLatestRelease(doc.RootElement);
-    }
-
-    /// <summary>
-    /// The latest release from the mirror (Gitea's API, same JSON shape). Gitea sends no "digest", so the download is
-    /// not checked against a SHA-256; the size check still applies.
-    /// </summary>
-    private static async Task<LauncherUpdateResult> CheckMirrorAsync(CancellationToken ct)
-    {
-        using var resp = await Http.GetAsync(MirrorLatestReleaseApi, ct);
-        if (resp.StatusCode == HttpStatusCode.NotFound) return NoRelease();
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
         return ParseLatestRelease(doc.RootElement);
@@ -287,12 +246,19 @@ public sealed class LauncherUpdateService
         foreach (var asset in assets.EnumerateArray())
         {
             var name = Str(asset, "name") ?? "";
-            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || Str(asset, "browser_download_url") == null) continue;
+            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
+                !IsOwnReleaseDownload(Str(asset, "browser_download_url"))) continue;
             if (name.Contains("win-x64", StringComparison.OrdinalIgnoreCase)) return asset;
             anyZip ??= asset;
         }
         return anyZip;
     }
+
+    internal static bool IsOwnReleaseDownload(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort &&
+        uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) &&
+        uri.AbsolutePath.StartsWith($"/{Repo}/releases/download/", StringComparison.OrdinalIgnoreCase);
 
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

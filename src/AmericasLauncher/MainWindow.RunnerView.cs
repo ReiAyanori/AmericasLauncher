@@ -8,9 +8,8 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Launch Game and Other Runners have separate card lists but share the detail area on the right.
-// Sidebar clicks, Home shortcuts and Quick Play all update the same selection. Its CurrentChanged
-// event calls UpdateRunnerView so the banner, actions and console follow the same card.
+// Home shortcuts and Quick Play can still route to the built-in runner actions.
+// Launch Game uses the same library rail for the user's registered launchers.
 public partial class MainWindow
 {
     private readonly RunnerSelectionState _selection = new();
@@ -21,6 +20,18 @@ public partial class MainWindow
 
     private void SyncRunnerNavigation()
     {
+        var launchPage = LaunchGameNavButton.IsChecked == true;
+        ExternalLibraryView.Visibility = launchPage ? Visibility.Visible : Visibility.Collapsed;
+        ApplyConsoleChrome(launchPage);
+        if (launchPage)
+        {
+            _selection.LeaveRunnerPages();
+            RunnerView.Visibility = Visibility.Collapsed;
+            RunnerRail.Visibility = RunnerDetails.Visibility = OtherRunnersLibrary.Visibility = OtherRunnersUpdates.Visibility = Visibility.Collapsed;
+            RefreshExternalLaunchers();
+            return;
+        }
+
         if (OtherRunnersNavButton.IsChecked == true)
         {
             // The previously selected row can be another CNF version while a
@@ -33,22 +44,11 @@ public partial class MainWindow
             _selection.ShowOtherRunners();
             SyncPageRunnerStates();
         }
-        else if (LaunchGameNavButton.IsChecked == true) OpenLaunchGamePage();
-        else _selection.LeaveRunnerPages();
-    }
-
-    private void OpenLaunchGamePage()
-    {
-        // Opening a specific card also checks the sidebar button. Its synchronous
-        // navigation event must not replace the card requested by a shortcut.
-        if (_selection.Current?.Page == RunnerPage.LaunchGame) return;
-        if (_selection.TryResumeLaunchGame(CnfHoldsPage)) return;
-        if (_runnerRegistry.DefaultLaunchGameCard is not { } first) return;
-
-        // A missing profile can leave a CNF variant first in the list. Opening
-        // it must not redirect an unfinished configuration to another folder.
-        if (CanRestoreCard(first)) _selection.ShowLaunchGameCard(first);
-        else OpenCnfCard(CnfActive);
+        else
+        {
+            _selection.LeaveRunnerPages();
+            RunnerView.Visibility = Visibility.Collapsed;
+        }
     }
 
     private bool CanRestoreCard(RunnerCard card) => _selection.CanRestoreCard(card, CnfHoldsPage);
@@ -69,8 +69,8 @@ public partial class MainWindow
         if (!card.IsLmb && !HideLmbPanel()) return false;
         if (card.Page == RunnerPage.LaunchGame)
         {
-            _selection.ShowLaunchGameCard(card);
             LaunchGameNavButton.IsChecked = true;
+            _selection.ShowLaunchGameCard(card);
         }
         else
         {
@@ -130,17 +130,19 @@ public partial class MainWindow
             return;
         }
 
-        var isLaunchGame = card.Page == RunnerPage.LaunchGame;
-        OtherRunnersLibrary.Visibility = isLaunchGame ? Visibility.Collapsed : Visibility.Visible;
-        LaunchGameLibrary.Visibility = isLaunchGame ? Visibility.Visible : Visibility.Collapsed;
-        // The Actions panels share a grid cell. Only the visible list may receive a click.
-        OtherRunnersUpdates.Visibility = OtherRunnersLibrary.Visibility;
-        LaunchGameUpdates.Visibility = LaunchGameLibrary.Visibility;
+        if (LaunchGameNavButton.IsChecked != true)
+        {
+            OtherRunnersLibrary.Visibility = OtherRunnersUpdates.Visibility = Visibility.Collapsed;
+            ExternalLibraryView.Visibility = RunnerRail.Visibility = Visibility.Collapsed;
+            RunnerDetails.Visibility = RunnerView.Visibility = Visibility.Visible;
+            Grid.SetColumn(RunnerDetails, 0);
+            Grid.SetColumnSpan(RunnerDetails, 3);
+        }
+        else RunnerView.Visibility = Visibility.Collapsed;
         LaunchBannerText.DataContext = card.Profile;
 
         ShowRunnerActions(card);
         BindRunnerConsole(card);
-        RunnerView.Visibility = Visibility.Visible;
 
         if (card.IsLmb) EnsureLmbPanel();
         if (card.Cnf is { } runner) ShowCnfDetails(runner);

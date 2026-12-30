@@ -1681,16 +1681,13 @@ Uninstall this CNF runner from your device. ||| Desinstala este runner CNF de tu
 Delete FoxHound's installed files? ||| ¿Eliminar los archivos instalados de FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| El launcher no descargó esta copia, así que no la elimina.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-FasterMP ||| FasterMP
 More varied weather ||| Clima más variado
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Cuando este mod se ejecuta, se desactiva la opción Weather fix propia de Vodka.
 Weather Settings ||| Ajustes del clima
 Opens VarIableWeather.ini in the mods folder. ||| Abre VarIableWeather.ini en la carpeta de mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| El clima llega en rachas: primero el clima del juego, luego clima inestable de nubes, lluvia, truenos y tormentas. La instalación pregunta para qué runner es. Ajustes del clima edita VarIableWeather.ini (duración de las rachas, variación, huracanes).
-Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Pulsa F8 en el juego para abrir el menú de FasterMP. Elige un servidor para unirte y jugar juntos.
 Host server ||| Alojar servidor
 Opens the hosting guide. ||| Abre la guía de alojamiento.
-Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijugador para Larp: verse, conducir, luchar y hablar juntos. La instalación pregunta para qué runner es. Alojar servidor explica cómo ejecutar uno.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
 Theme ||| Tema
@@ -2362,7 +2359,6 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| {0} instalado en {1}.
 Removed from {0}. ||| Eliminado de {0}.
 No {0} in {1}. ||| No hay {0} en {1}.
-Delete FasterMP from {0}? ||| ¿Eliminar FasterMP de {0}?
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| ¿Eliminar VarIable Weather Everywhere de {0}? Sus ajustes VarIableWeather.ini también se eliminan.
 New Setup: {0} ||| Nueva configuración: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Runner: {0}. Comprueba la actualización y luego pulsa Jugar Series S o Series X.
@@ -2419,6 +2415,7 @@ For Darner, enable mods when asked during install. You can also change Load mods
 Français ||| Français
 Galego ||| Galego
 Game Extension ||| Extensión del juego
+PC Specific and Fixes ||| Específicos de PC y correcciones
 Game folder ||| Carpeta del juego
 Game settings ||| Ajustes del juego
 Gimzzy ||| gimzzy
@@ -2706,5 +2703,24 @@ Updated: ||| Actualizados:
 Could not check or update: ||| No se pudo comprobar o actualizar:
 All installed mods are up to date. ||| Todos los mods instalados están al día.
 Music in the game's radio ||| Música en la radio del juego
+AI NPCs (VISE plugin) ||| NPCs con IA (plugin VISE)
+AI NPCs for GTA VI story mode ||| NPCs con IA para el modo historia de GTA VI
+ViceNET is a VISE plugin. Vise Mod must be installed in the runner first. ||| ViceNET es un plugin de VISE. Vise Mod debe estar instalado primero en el runner.
+NPC styles in shops ||| Estilos de NPC en tiendas
+NPC styles and clothes in shops ||| Estilos y ropa de NPC en tiendas
+ExtendedShops is a VISE plugin (0.9.8+). Vise Mod must be installed in the runner first. ||| ExtendedShops es un plugin de VISE (0.9.8+). Vise Mod debe estar instalado primero en el runner.
+TRAP phone app ||| App de teléfono TRAP
+TRAP phone app & street career ||| App de teléfono TRAP y carrera callejera
+VICEHUSTLING is a VISE plugin. Vise Mod must be installed in the runner first. ||| VICEHUSTLING es un plugin de VISE. Vise Mod debe estar instalado primero en el runner.
+More phone app slots ||| Más espacios para apps del teléfono
+64 custom phone app slots ||| 64 espacios personalizados para apps del teléfono
+VISE More Tiles is a VISE plugin. Vise Mod must be installed in the runner first. ||| VISE More Tiles es un plugin de VISE. Vise Mod debe estar instalado primero en el runner.
+Emote wheel (VISE plugin) ||| Rueda de emotes (plugin VISE)
+157 emotes, wheel & party mode ||| 157 emotes, rueda y modo fiesta
+VI Emotes is a VISE plugin. The latest Vise Mod must be installed in the runner first. ||| VI Emotes es un plugin de VISE. La última versión de Vise Mod debe estar instalada primero en el runner.
+Classic (3.x) | Native ||| Clásico (3.x) | Nativo
+Suspect is not installed. Click Install first. ||| Suspect no está instalado. Haz clic en Instalar primero.
+Use Suspect Classic (3.x) ||| Usar Suspect Classic (3.x)
+Use Suspect Native ||| Usar Suspect Native
 """;
 }

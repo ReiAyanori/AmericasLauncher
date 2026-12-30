@@ -57,7 +57,7 @@ public partial class MainWindow : Window
 
         // The version always comes from the assembly (csproj / release tag), never from hard-coded text.
         var version = LauncherUpdateService.CurrentVersionString;
-        Title = "Americas Launcher";
+        Title = "ReiAyanori Launcher";
         TitleBarText.Text = Title;
         SidebarVersionText.Text = $"v{version}";
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
@@ -100,7 +100,6 @@ public partial class MainWindow : Window
         ApplyCustomRunnerNames();
         MigrateAddedCustomRunners();
         _selection.CurrentChanged += UpdateRunnerView;
-        InitializeLaunchGameCards();
         RebuildOtherRunnersList(selectFirst: true);
         SaveOtherRunnerSelection();
         GameFolderBox.Text = _config.GameFolder;
@@ -155,16 +154,19 @@ public partial class MainWindow : Window
         Closed += (_, _) => DiscordRpcService.Shutdown();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { LaunchGameNavButton.IsChecked = true; Localizer.ApplyAll(); };   // the launcher opens the portable library
+        Loaded += (_, _) => SyncLmbGameDir();   // LMB reads its game folder from lmb.toml; refresh it from Settings (MainWindow.Lmb.cs)
         if (_runnerRegistry.SkippedProfiles.Count > 0) Loaded += ShowSkippedRunnerProfiles;
         ReadCommandLine(args);   // --play <runner> from a shortcut (MainWindow.CommandLine.cs)
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += async (_, _) => await RunnerLogos.LoadAsync(_runnerRegistry.Cards);
         Loaded += (_, _) => StartWelcomeIntroIfPending();   // MainWindow.Welcome.cs
         Loaded += async (_, _) => await FindGameOnFirstStartAsync();
-        Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
+        Loaded += (_, _) => UpdateTitleSection(LaunchGameNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
+        Loaded += InitializeExternalLauncherDiscovery;
         Loaded += (_, _) => StartSaveBackupTimers();
         Loaded += (_, _) => RefreshVimpState();   // Servers shows only once VI:MP is installed (MainWindow.Vimp.cs)
         Activated += (_, _) => RefreshVimpState();   // ...also when it was installed from VI:MP's own launcher meanwhile
@@ -329,6 +331,7 @@ public partial class MainWindow : Window
             _customReleases.Invalidate(id);
             custom.GitUrl = url;
             custom.HealthState = RunnerHealthState.NotInstalled;
+            _ = RunnerLogos.LoadAsync(_runnerRegistry.Cards.Where(card => card.Profile == custom));
         }
 
         if (status != null)
@@ -366,7 +369,7 @@ public partial class MainWindow : Window
         return _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id) is "x" or "pro" ? "x" : "s";
     }
 
-    /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
+    /// <summary>Shows the current page after the title, e.g. "ReiAyanori Launcher - CNF".</summary>
     private RadioButton? _titleNav;
 
     private void UpdateTitleSection(RadioButton? nav)
@@ -1280,23 +1283,18 @@ public partial class MainWindow : Window
         UpdateTitleSection(sender as RadioButton);
         if (RunnerView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || DarnerView == null || HomeView == null || SaveView == null || ModsView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
-        HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (HomeNavButton.IsChecked == true) UpdateOneClickState();
-        ReleaseNotesView.Visibility = ReleaseNotesNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (ReleaseNotesNavButton.IsChecked == true) { LoadReleaseNotes(); _ = FetchAvailableReleaseAsync(); }
+        HomeView.Visibility = ReleaseNotesView.Visibility = Visibility.Collapsed;
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshBogdySavePage(); RefreshRdnaSavePage(); RefreshVodkaSavePage(); RefreshLmbSavePage(); _ = RefreshAutoSaveListAsync(); }
-        ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        // These upstream pages are intentionally unavailable in the portable-only fork.
+        ModsView.Visibility = RuntimeView.Visibility = Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true && SaveBackupsTab.IsChecked == true) _ = RefreshSaveBackupPageAsync();
-        if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
-        RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
-        if (ModsNavButton.IsChecked == true && ModsServersTab.IsChecked == true) _ = OpenServersPageAsync();   // VI:MP's servers, a tab of Mods
-        if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
+        if (PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
+        if (SaveNavButton.IsChecked == true) RefreshCnfPaths();
         DarnerView.Visibility = DarnerNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (DarnerNavButton.IsChecked == true) { UpdateDarnerState(); LoadDarnerSettings(); }
         SyncRunnerNavigation();
+        if (LaunchGameNavButton.IsChecked == true) RescanExternalLaunchersOnOpen();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (IsLoaded && SystemParameters.ClientAreaAnimation)
@@ -1353,9 +1351,18 @@ public partial class MainWindow : Window
 
         // Larp-AMD is a CNF package, but its launch options (env rows) go to the game like any other runner's.
         bool UsesLaunchOptionsEditor(RunnerProfile profile) =>
-            (profile.Definition.Cnf == null || profile.Definition.Cnf == CnfRunner.Amd) && DedicatedActionsFor(profile) == null;
+            (profile.Definition.Cnf == null || profile.Definition.Cnf == CnfRunner.Amd)
+            && (DedicatedActionsFor(profile) == null || profile.Id is RunnerIds.Suspect or RunnerIds.Tequila);
 
         var installed = ActiveExecutableProfiles.Where(RunnerInstalled).ToList();
+        if (_runnerRegistry.FindProfile(RunnerIds.Suspect) is { } suspect
+            && SuspectPackage.ExePathFor(SuspectIsNative) != null
+            && installed.All(p => p.Id != RunnerIds.Suspect))
+            installed.Add(suspect);
+        if (_runnerRegistry.FindProfile(RunnerIds.Tequila) is { } tequila
+            && TequilaService.IsInstalled
+            && installed.All(p => p.Id != RunnerIds.Tequila))
+            installed.Add(tequila);
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play and a card's settings button can both target an uninstalled runner.
@@ -1692,13 +1699,16 @@ public partial class MainWindow : Window
         try
         {
             var report = await _portStatus.FetchAsync();
-            var leader = report.Leader;
-            PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
-            PortLeaderNameText.Text = leader?.Name ?? "-";
-            PortOverallScoreText.Text = leader == null ? "--%" : leader.ScoreText;
-            PortOverallProgressBar.Value = leader?.Score ?? 0;
-            PortTop3Text.Text = $"Top 3 avg: {report.Top3Average:0.0}% · Reached: {leader?.Reached ?? "-"}";
-            PortRaceList.ItemsSource = report.Race;
+            PortUpdatedText.Text = "Updated";
+            if (DateTimeOffset.TryParse(report.UpdatedAt, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var updated))
+            {
+                var beijing = updated.ToOffset(TimeSpan.FromHours(8)).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+                PortUpdatedText.Text = string.Format(Localizer.T("Updated: {0} (Beijing time)"), beijing);
+            }
+            else if (!string.IsNullOrWhiteSpace(report.UpdatedAt))
+                PortUpdatedText.Text = string.Format(Localizer.T("Updated: {0}"), report.UpdatedAt);
+            PortRaceChart.SetEntries(report.Race);
         }
         catch (Exception ex)
         {
@@ -1961,7 +1971,7 @@ public partial class MainWindow : Window
     private void Quit_Click(object sender, RoutedEventArgs e)
     {
         if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
-        if (LocBox.Show("Quit Americas Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (LocBox.Show("Quit ReiAyanori Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
         Application.Current.Shutdown();
     }
@@ -2102,7 +2112,7 @@ public partial class MainWindow : Window
         if (file.Exists && (file.Attributes & ConfigBlockingAttributes) != 0)
         {
             if (LocBox.Show(this,
-                    $"Americas Launcher cannot save your settings because this file is marked read-only, hidden or system:\n\n{file.FullName}\n\nClear those flags and save again?",
+                    $"ReiAyanori Launcher cannot save your settings because this file is marked read-only, hidden or system:\n\n{file.FullName}\n\nClear those flags and save again?",
                     "Settings not saved", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
@@ -2115,7 +2125,7 @@ public partial class MainWindow : Window
         }
 
         if (LocBox.Show(this,
-                $"Americas Launcher cannot save your settings to:\n\n{Paths.ConfigFile}\n\n{error.Message}\n\nAnother program may be blocking the file: antivirus (Windows Security > Ransomware protection > Controlled folder access) or a sync tool. Allow AmericasLauncher.exe there, or make sure your account can edit that folder. Changes made now last until the launcher closes.\n\nOpen the folder?",
+                $"ReiAyanori Launcher cannot save your settings to:\n\n{Paths.ConfigFile}\n\n{error.Message}\n\nAnother program may be blocking the file: antivirus (Windows Security > Ransomware protection > Controlled folder access) or a sync tool. Allow AmericasLauncher.exe there, or make sure your account can edit that folder. Changes made now last until the launcher closes.\n\nOpen the folder?",
                 "Settings not saved", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             OpenFolder(Paths.Root);
     }
@@ -2721,6 +2731,7 @@ public partial class MainWindow : Window
         _configService.Save(_config);
         UpdateOneClickState();
         UpdateMissingPathsBanner();
+        SyncLmbGameDir();
     }
 
     private async void Launch_Click(object sender, RoutedEventArgs e)

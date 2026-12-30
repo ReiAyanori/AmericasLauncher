@@ -52,6 +52,9 @@ public partial class MainWindow
 
         if (TequilaService.IsInstalled)
             list.Add(new ExitGameTarget(BuiltInRunners.Tequila, TequilaService.ModsDir));
+
+        if (SuspectPackage.IsInstalled(SuspectIsNative))
+            list.Add(new ExitGameTarget(BuiltInRunners.Suspect, SuspectPackage.ModsDir));
         return list;
     }
 

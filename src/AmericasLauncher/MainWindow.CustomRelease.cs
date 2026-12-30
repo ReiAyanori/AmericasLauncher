@@ -89,26 +89,35 @@ public partial class MainWindow
     {
         CustomReleaseMenu.IsOpen = false;
         if (SelectedProfile is not { } profile || !HasReleaseMenu(profile)) return;
+        await InstallLatestReleaseAsync(profile, () => SelectedProfile == profile);
+    }
+
+    /// <summary>
+    /// Installs the latest release and returns true once it is on disk. New Setup awaits it for a runner whose card may
+    /// not be selected. The card passes <paramref name="stillWanted"/> to stop when the player opened another card.
+    /// </summary>
+    private async Task<bool> InstallLatestReleaseAsync(RunnerProfile profile, Func<bool>? stillWanted = null)
+    {
         var url = profile.GitUrl;
         var log = _runnerLogs.WriterFor(profile.Id);
         GitHubReleases.Release? latest;
         try
         {
             var releases = await _customReleases.ReadAsync(profile, force: true);
-            if (releases == null || SelectedProfile != profile || profile.GitUrl != url) return;
+            if (releases == null || stillWanted?.Invoke() == false || profile.GitUrl != url) return false;
             latest = GitHubReleases.Latest(releases, RunnerService.ReadRelease(profile)?.Prerelease ?? false);
         }
         catch (Exception ex)
         {
             log("Could not read the releases from GitHub: " + ex.Message);
-            return;
+            return false;
         }
         if (latest == null)
         {
             log("The repository has no release with a Windows zip or exe. Use Update Source, then Build.");
-            return;
+            return false;
         }
-        await InstallGitHubReleaseAsync(profile, latest);
+        return await InstallGitHubReleaseAsync(profile, latest);
     }
 
     /// <summary>Choose a release: every release with a Windows zip or exe, pre-releases included.</summary>
